@@ -552,7 +552,7 @@ The data set is composed of four compressed files:
 3. Training images
 4. Training image labels
 
-To do the procesing, we are going to use two packages, the dplyr package for 
+To do the processing, we are going to use two packages, the dplyr package for 
 data wrangling and the R.utils package for decompressing the data files. If 
 you have not done so already, you can install these packages with:
 
