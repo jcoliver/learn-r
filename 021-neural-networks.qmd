@@ -341,26 +341,87 @@ steps:
 After those three steps we can actually fit the model (by 'fit' I mean the step 
 where R figures out the values for all the neural network parameters).
 
-```{r model-1-setup}
+So, step 1 is to tell R how much input data we have. This is known as our 
+**input layer**. In our case, our input layer has 784 nodes, one node for each 
+pixel in the image. We use the function `keras_model_sequential()` for this 
+first step:
+
+```{r model-1-input}
 # Start setting up our model. Here will tell it about the input data - 784 
 # columns, one column for each pixel in the image. This is the first layer of 
 # our model
 model <- keras_model_sequential(input_shape = c(784))
+```
 
+Next is what is known as a **hidden layer**. These are the nodes that connect 
+our input layer to our output layer. Note our model will only have one hidden 
+layer, but we could have more if we wanted to (we will try a model with two 
+hidden layers later in the lesson). When we set up this hidden layer, we also 
+tell R to set aside part of the data during this step to allow unbiased 
+evaluation of the model during parameter optimization. This is sort of like a 
+*second* training/testing data split, but R is going to handle this one in the 
+background. For these steps, we need to tell R (1) how many nodes are in this 
+hidden layer and (2) how much data to set aside for evaluation. In this model, 
+we will use 32 nodes for this hidden layer and set aside 20% of our data for 
+evaluation. The one additional thing we tell R is to use a special function for 
+finding values in our model. In this case, we are going to use a [rectified 
+linear unit activation
+function](https://en.wikipedia.org/wiki/Rectified_linear_unit). I will leave it 
+to the reader to learn more about this function. To set this, we pass 
+`activation = 'relu` when setting up our hidden layer with `layer_dense()`.
+
+```{r model-1-hidden}
 # We add more information about our model, we want one hidden layer that has 32
-# nodes and one output layer that has 10 nodes. The 10 output nodes correspond 
-# to our labels - that is, what kind of clothing does the image represent
-# TODO: Could add a bit more info here, including dropout rate
-model |>
+# nodes, setting aside 20% of the data for evaluation
+model <- model |>
   layer_dense(units = 32, activation = 'relu') |>
-  layer_dropout(rate = 0.2) |>
-  layer_dense(units = 10, activation = 'softmax')
+  layer_dropout(rate = 0.2)
+```
 
+Finally, we need to add an **output layer**. This is the last layer of our 
+network and provides the probability that a specific image is of a particular 
+piece of fashion. Remember, our goal is to build a model that will take an 
+image of an article of clothing and predict what *kind* of clothing it is (e.g. 
+bag, shoe, shirt). In contrast to our hidden layer, we are going to use a 
+different function for finding model parameter values. In this case, we are 
+going to use the [softmax
+function](https://en.wikipedia.org/wiki/Softmax_function). As above, we won't 
+go into any more details about this function, other than to say it is commonly
+used for the last (output) layer in a neural network.
+
+```{r model-1-output}
+model <- model |>
+  layer_dense(units = 10, activation = 'softmax')
+```
+
+At this point, our model structure is all set up and we can look at the size 
+(in terms of the number of parameters) of the model.
+
+```{r model-1-summary}
 # Look at the model structure, in terms of number of parameters
 summary(model)
+```
 
+And we have one more step to tell R how to find the values for the parameters 
+in the model. We will not get too into the weeds here, but we use the 
+`compile()` function with the following information:
+
++ `loss`: because we have 10 different categories of fashion in our data set, 
+our model will estimate, for each image, the probability that the image is each 
+of the different categories (10 probabilities for each image). Because we have 
+more than one output node (we have 10), we will use
+[cross-entropy](https://en.wikipedia.org/wiki/Cross-entropy) to compare 
+the label (that is, the category of fashion the image is representing) with the 
+predicted value.
++ `optimizer`: we will base parameter optimization on root mean square
+propagation with `optimizer_rmsprop()` (Do a web search for "RMSprop 
+optimization" for more information).
++ `metrics`: we tell R to use accuracy as the means of assessing how well the 
+model performs.
+
+```{r model-1-compile}
 # Set up some details of how we will fit the model
-model |> compile(
+model <- model |> compile(
   loss = 'categorical_crossentropy',
   optimizer = optimizer_rmsprop(),
   metrics = c('accuracy')
@@ -383,6 +444,11 @@ function:
 + `validation_split`: proportion of data to set aside for evaluation; this is 
 a *separate* split from the training/testing segregation we did previously.
 
+When we run the code below, R may display a graph of the progress of model 
+fitting. We will skip the plot for now, choosing instead to create a plot after
+the model is finished. Run the code below to create (maybe) your first complete 
+neural network model!
+
 ```{r model-1-fit}
 # Now we (finally) fit the model and store the history of the model. We provide
 #    training_data: the pixel values on a scale of 0-1
@@ -393,10 +459,22 @@ history <- model |> fit(
   epochs = 10,
   validation_split = 0.2
 )
+```
 
+At this point, our model should be fit. We can plot the progress of our model; 
+at each fine-tuning point (the "epochs" we set, above), we can see gradual 
+increases in model performance.
+
+```{r model-1-plot}
 # Make a nice looking plot of the model fitting process
 plot(history)
+```
 
+In the resulting output, we have two plots: the upper plot shows accuracy, 
+which is our measure of how well the model performs and the lower plot shows 
+loss, which is a measure of how poorly the model performs.
+
+```{r model-1-evaluate}
 # Now we use our testing data, that were not used to fit the model, to see how 
 # well the model performs on data it has not seen
 model |> evaluate(testing_data, testing_labels)
