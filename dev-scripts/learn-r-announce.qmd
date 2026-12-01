@@ -13,12 +13,11 @@ suppressPackageStartupMessages(expr = library(lubridate))
 ```{r setup-schedule}
 # Only this chunk should be edited
 # See lesson-info.csv for lesson identifiers ('number' column)
-schedule <- data.frame(dates = c("2026-11-03",
-                                 "2026-11-10",
-                                 "2026-11-17",
-                                 "2026-11-24",
-                                 "2026-12-01"),
-                       lessons = c(-1, -1, 10, -1, -1))
+schedule <- data.frame(dates = c("2026-12-08",
+                                 "2026-12-15",
+                                 "2026-12-22",
+                                 "2026-12-29"),
+                       lessons = c(18, -1, 0, 0))
 
 # Get month as a word for Subject; use the second entry, as sometimes the last 
 # session of the preceding month is included in the schedule data.frame
