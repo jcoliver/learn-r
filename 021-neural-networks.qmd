@@ -252,11 +252,26 @@ classification problems), you will often encounter the term "label". In most
 cases, this the the fancy term we use for "category". That is, for the FMNIST 
 data we are using, each image has a "label", which is the article of fashion 
 the image represents. Because numbers are easier to store than words, our data 
-has each image labeled with numbers 0-9 (ten numbers total). For our neural 
-network, though, we need to explicitly tell R to treat these like categories 
-instead of numbers. So we start by pulling out the labels (just a number 
-between 0 and 9, remember), then telling R they are categorical, not numeric, 
-data.
+has each image labeled with numbers 0-9 (ten numbers total). Each number 
+corresponds to an article of clothing or accessory:
+
+| Label | Description |
+|:-----:|:------------|
+| 0 	  | T-shirt/top |
+| 1 	  | Trouser     |
+| 2 	  | Pullover    |
+| 3 	  | Dress       |
+| 4 	  | Coat        |
+| 5 	  | Sandal      |
+| 6 	  | Shirt       |
+| 7 	  | Sneaker     |
+| 8 	  | Bag         |
+| 9 	  | Ankle Boot  |
+
+For our neural network, though, we need to explicitly tell R to treat these 
+label values like categories instead of numbers. So we start by pulling out the 
+labels (just a number between 0 and 9, remember), then telling R they are 
+categorical, not numeric, data.
 
 ```{r label-setup}
 # Pull out labels to store separately
