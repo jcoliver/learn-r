@@ -461,30 +461,64 @@ history <- model |> fit(
 )
 ```
 
-At this point, our model should be fit. We can plot the progress of our model; 
-at each fine-tuning point (the "epochs" we set, above), we can see gradual 
-increases in model performance.
+At this point, our model should be fit. We can plot the progress of this 
+fitting process for our model; at each fine-tuning point (the "epochs" we set,
+above), we can see gradual increases in model performance by using the `plot()` 
+function on the model `history` object.
 
 ```{r model-1-plot}
 # Make a nice looking plot of the model fitting process
 plot(history)
 ```
 
-In the resulting output, we have two plots: the upper plot shows accuracy, 
-which is our measure of how well the model performs and the lower plot shows 
-loss, which is a measure of how poorly the model performs.
+In the resulting output, we have two plots: the upper plot shows accuracy and 
+the lower plot shows loss. To generalize, accuracy shows what the model gets 
+right at the end of each epoch, while loss shows what the model got wrong 
+during each epoch. While these measures are related, they don't measure exactly 
+the same thing. If you want to learn more about these two measures, there is a 
+nice [post on Stack Overflow](https://stackoverflow.com/a/34519264).
+
+We need to take one more step to really see how well our model performed. That 
+is, we need to **test** the model with those data that we set aside early in 
+the lesson. We provide the testing data, which are the values for those 784 
+pixels in each image, and the testing labels, which identify which category of 
+fashion the image belongs to.
 
 ```{r model-1-evaluate}
 # Now we use our testing data, that were not used to fit the model, to see how 
 # well the model performs on data it has not seen
 model |> evaluate(testing_data, testing_labels)
+```
 
+We are going to skip a discussion on loss, and instead just focus on accuracy 
+as the evaluation metric for our model. In our case, we see an accuracy around 
+0.81 - 0.84, which means that, for those testing data, our neural network model 
+predictions were correct 81 - 84% of the time.
+
+```{r model-1-predict}
 # Calculate, for each image, the probability that it belongs to each of the 
 # different categories
 probs <- model |> predict(testing_data)
 
 # Use the probabilities and pull out the "best match" for each image
 predicted_label <- max.col(probs) - 1L
+
+# Find a mismatch
+wrong_example <- which(predicted_label != testing$label)[1]
+# Which one is our example?
+wrong_example
+# Show predicted and actual category
+# Predicted
+predicted_label[wrong_example]
+# Actual
+testing$label[wrong_example]
+```
+
+```{r model-1-wrong}
+# Image
+wrong_image <- matrix(data = testing_data[wrong_example, ],
+                     nrow = 28, ncol = 28, byrow = TRUE)
+plot(as.raster(wrong_image))
 ```
 
 ***
