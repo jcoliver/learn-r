@@ -41,6 +41,14 @@ belongs to. This includes things like image categorization. In this workshop we
 will build a neural network to classify images and compare the model's 
 performance with a tree-based approach.
 
+#### Disclaimer
+
+This lesson is designed to show how to get started with artificial neural 
+networks in R. It is *not* intended to provide significant conceptual knowledge 
+of neural networks. There are several [Additional resources](#additional-resources) 
+at the end of this lesson that provide more in-depth consideration of neural 
+networks.
+
 ## Setup
 
 First we need to setup our development environment. Open RStudio and create a 
@@ -140,7 +148,7 @@ op_convert_to_tensor("Hello World!")
 ```
 
 ::: {.callout-tip appearance="true" collapse="true"}
-### Error
+#### Error
 
 If these `library()` steps resulted in an error, your machine is not ready for 
 the remainder of the lesson. If this is the case, you can look at the 
@@ -254,6 +262,12 @@ data we are using, each image has a "label", which is the article of fashion
 the image represents. Because numbers are easier to store than words, our data 
 has each image labeled with numbers 0-9 (ten numbers total). Each number 
 corresponds to an article of clothing or accessory:
+
+<style type="text/css">
+.table {
+    width: 30%;
+}
+</style>
 
 | Label | Description |
 |:-----:|:------------|
@@ -417,6 +431,39 @@ At this point, our model structure is all set up and we can look at the size
 summary(model)
 ```
 
+Considering each row in the table above:
+
+1. This is our first hidden layer of nodes. There are two important takeaways 
+from this row. First, it shows how many nodes are in this layer in the **Output 
+Shape** column: 32. Great! This exactly what we wanted. Second, this hidden 
+layer has 25,120 parameters. Wow. That is a lot. But how do we arrive at that 
+number? Each node in a layer of the network is connected to nodes in the prior 
+layer through a set of parameters called weights (usually abbreviated as *w*). 
+So, each of the 784 input nodes (our first layer) are connected to each of the 
+32 nodes of our hidden layer (our second layer). If we count all those weights, 
+we end up with 784 x 32 = 25,088 parameters. Hmm...that does not match the 
+table above. What gives? It turns out there is an additional set of parameters 
+that are estimated: these are the bias parameters (abbreviated *b*) for each of 
+the "recipient" nodes. That is, we have a bias parameter for each of those 32 
+nodes. If we re-do our math, considering this, we have (784 x 32) + 32 = 
+25,120, which is exactly the number of parameters the table above it telling 
+us!
+2. The second row is just telling us that a portion of the data will be set 
+aside during this parameter estimation step (in our model, the amount of data 
+set aside is fixed at 20%, and so this step requires zero parameters to be 
+estimated).
+3. The third and final row is the output layer of our network has 330 
+parameters. Considering that the hidden layer has 32 nodes and the output layer 
+has 10 nodes, this almost makes sense. Considering the connections between the 
+nodes of those two layers, we would need to estimate 32 x 10 = 320 weight 
+parameters.
+
+So at this point, if we were to draw our model, it would look something like:
+
+## TODO: Add model image here, sans bias parameters
+
+
+
 And we have one more step to tell R how to find the values for the parameters 
 in the model. We will not get too into the weeds here, but we use the 
 `compile()` function with the following information:
@@ -442,10 +489,6 @@ model <- model |> compile(
   metrics = c('accuracy')
 )
 ```
-
-So at this point, if we were to draw our model, it would look something like:
-
-## TODO: Add model image here
 
 Now we are ready to fit the model! And by fit, I mean R will estimate values 
 for all those parameters in the image above. Those parameter values will 
@@ -508,37 +551,86 @@ model |> evaluate(testing_data, testing_labels)
 We are going to skip a discussion on loss, and instead just focus on accuracy 
 as the evaluation metric for our model. In our case, we see an accuracy around 
 0.81 - 0.84, which means that, for those testing data, our neural network model 
-predictions were correct 81 - 84% of the time.
+predictions were correct 81 - 84% of the time. Not too bad!
+
+We can also take a look at the images that our model made incorrect predictions 
+for. To do this, we can use our model to make predictions for all the images in 
+the testing data set, pull out one example where the prediction does not match 
+the actual value, and print out the image like we did earlier in the lesson.
 
 ```{r model-1-predict}
 # Calculate, for each image, the probability that it belongs to each of the 
-# different categories
+# different categories (10 probabilities per image)
 probs <- model |> predict(testing_data)
 
 # Use the probabilities and pull out the "best match" for each image
 predicted_label <- max.col(probs) - 1L
-
-# Find a mismatch
-wrong_example <- which(predicted_label != testing$label)[1]
-# Which one is our example?
-wrong_example
-# Show predicted and actual category
-# Predicted
-predicted_label[wrong_example]
-# Actual
-testing$label[wrong_example]
 ```
+
+We now have a vector (think of this as a single column of data) of all the 
+predicted categories for each image in our test data set. We want to compare 
+those predictions to actual categories and pull out one example where the 
+predicted category is different from the actual category (for example, an image 
+where our model says it is a bag, but the image actually shows a coat). Here we 
+use the `which()` command, which is useful for identifying the rows that match 
+a certain criteria. Here we want to know which rows of our data have 
+predictions different from the actual category of fashion to which the image 
+belongs.
+
+```{r model-1-find-mismatch}
+# Find all the mismatches, and pull out the first one
+row_mismatch <- which(predicted_label != testing$label)[1]
+
+# Show predicted and actual category
+message("Predicted: ", predicted_label[row_mismatch])
+message("Actual: ", testing$label[row_mismatch])
+```
+
+::: {.callout-tip appearance="true" collapse="true"}
+#### That $
+
+You may notice a slight difference in how we access the predicted values from 
+how we access the actual values from the testing data set.
+
+```{r subset-explanation, eval = FALSE}
+# No $ in predicted label extraction
+predicted_label[row_mismatch]
+# $ in testing data label extraction
+testing$label[row_mismatch]
+```
+
+The difference arises due to different data structures:
+
++ The predicted labels are stored in a *vector* (`predicted_label`), which is a 
+one-dimensional data structure (it is like a single column of data in a table).
++ The testing data labels (the actual label, or category, to which an image 
+belongs) are stored in a *data frame* (`testing`), a two-dimensional data 
+structure (with rows (commonly considered the first dimension) and columns 
+(generally the second dimension)). We use the dollar sign (`$`) to indicate 
+which column we want to pull out from that data frame (in this case, we want 
+the information stored in the `label` column).
+:::
+
+Like we did before, we can use the row number with the testing data to print an 
+image of this example. We stored the row in the `row_mismatch` variable; if you 
+are curious to know which row it is, you can type the name of the variable 
+(`row_mismatch``) into the console and press 'Enter'.
 
 ```{r model-1-wrong}
 # Image
-wrong_image <- matrix(data = testing_data[wrong_example, ],
+wrong_image <- matrix(data = testing_data[row_mismatch, ],
                      nrow = 28, ncol = 28, byrow = TRUE)
 plot(as.raster(wrong_image))
 ```
 
+While we cannot say for sure why our model got this image wrong, we can see 
+some similarities between the predicted and actual categories.
+
 ***
 
-## [TOPIC TWO]
+## A (slightly) larger neural network
+
+
 
 ```{r nn2, eval = FALSE}
 # A model with two hidden layers (one 64, one 32)
@@ -571,6 +663,9 @@ history2 <- model2 |> fit(
 
 # Make a nice looking plot of the model fitting process
 plot(history2)
+```
+```{r model-2-evaluate}
+model2 |> evaluate(testing_data, testing_labels)
 ```
 
 ***
