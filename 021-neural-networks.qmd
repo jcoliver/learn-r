@@ -400,10 +400,10 @@ to the reader to learn more about this function. To set this, we pass
 `activation = 'relu` when setting up our hidden layer with `layer_dense()`.
 
 ```{r model-1-hidden}
-# We add more information about our model, we want one hidden layer that has 32
+# We add more information about our model, we want one hidden layer that has 8
 # nodes, setting aside 20% of the data for evaluation
 model <- model |>
-  layer_dense(units = 32, activation = 'relu') |>
+  layer_dense(units = 8, activation = 'relu') |>
   layer_dropout(rate = 0.2)
 ```
 
@@ -435,34 +435,33 @@ Considering each row in the table above:
 
 1. This is our first hidden layer of nodes. There are two important takeaways 
 from this row. First, it shows how many nodes are in this layer in the **Output 
-Shape** column: 32. Great! This exactly what we wanted. Second, this hidden 
-layer has 25,120 parameters. Wow. That is a lot. But how do we arrive at that 
+Shape** column: 8. Great! This exactly what we wanted. Second, this hidden 
+layer has 6,280 parameters. Wow. That is a lot. But how do we arrive at that 
 number? Each node in a layer of the network is connected to nodes in the prior 
 layer through a set of parameters called weights (usually abbreviated as *w*). 
 So, each of the 784 input nodes (our first layer) are connected to each of the 
-32 nodes of our hidden layer (our second layer). If we count all those weights, 
-we end up with 784 x 32 = 25,088 parameters. Hmm...that does not match the 
-table above. What gives? It turns out there is an additional set of parameters 
-that are estimated: these are the bias parameters (abbreviated *b*) for each of 
-the "recipient" nodes. That is, we have a bias parameter for each of those 32 
-nodes. If we re-do our math, considering this, we have (784 x 32) + 32 = 
-25,120, which is exactly the number of parameters the table above it telling 
-us!
+8 nodes of our hidden layer (our second layer). If we count all those weights, 
+we end up with 784 x 8 = 6,272 parameters. Hmm...that does not match the table 
+above. What gives? It turns out there is an additional set of parameters that 
+are estimated: these are the bias parameters (abbreviated *b*) for each of the 
+"recipient" nodes. That is, we have a bias parameter for each of those 8 nodes. 
+If we re-do our math, considering this, we have (784 x 8) + 8 = 6,280, which is 
+exactly the number of parameters the table above it telling us!
 2. The second row is just telling us that a portion of the data will be set 
 aside during this parameter estimation step (in our model, the amount of data 
 set aside is fixed at 20%, and so this step requires zero parameters to be 
 estimated).
 3. The third and final row is the output layer of our network has 330 
-parameters. Considering that the hidden layer has 32 nodes and the output layer 
+parameters. Considering that the hidden layer has 8 nodes and the output layer 
 has 10 nodes, this almost makes sense. Considering the connections between the 
-nodes of those two layers, we would need to estimate 32 x 10 = 320 weight 
-parameters.
+nodes of those two layers, we would need to estimate 8 x 10 = 80 weight 
+parameters. But just like the hidden layer, there is an additional set of bias 
+parameters for each of the nodes in the output layer (so 10 more parameters). 
+The updated math is then (8 x 10) + 10 = 90 parameters for this layer.
 
 So at this point, if we were to draw our model, it would look something like:
 
-## TODO: Add model image here, sans bias parameters
-
-
+## TODO: Add model image here
 
 And we have one more step to tell R how to find the values for the parameters 
 in the model. We will not get too into the weeds here, but we use the 
@@ -545,13 +544,14 @@ fashion the image belongs to.
 ```{r model-1-evaluate}
 # Now we use our testing data, that were not used to fit the model, to see how 
 # well the model performs on data it has not seen
-model |> evaluate(testing_data, testing_labels)
+eval <- model |> evaluate(testing_data, testing_labels)
+eval
 ```
 
 We are going to skip a discussion on loss, and instead just focus on accuracy 
 as the evaluation metric for our model. In our case, we see an accuracy around 
-0.81 - 0.84, which means that, for those testing data, our neural network model 
-predictions were correct 81 - 84% of the time. Not too bad!
+0.76 - 0.79, which means that, for those testing data, our neural network model 
+predictions were correct 76 - 79% of the time. Not too bad!
 
 We can also take a look at the images that our model made incorrect predictions 
 for. To do this, we can use our model to make predictions for all the images in 
@@ -630,43 +630,92 @@ some similarities between the predicted and actual categories.
 
 ## A (slightly) larger neural network
 
+We are not limited to a single hidden layer; we can create networks with, 
+really, as many internal layers as we want. One reason we might do this is to 
+improve the performance of our model, in terms of making more accurate 
+predictions. For this next model, we will have *two* hidden layers: one hidden 
+layer of 32 nodes and one hidden layer of 16 nodes (remember our first model 
+had a single hidden layer of 8 nodes). We can actually build the entire model 
+at once, using the pipe operator (`|>`), rather than in a step-by-step manner 
+as we did for our first model (either way works fine).
 
-
-```{r nn2, eval = FALSE}
-# A model with two hidden layers (one 64, one 32)
+```{r model-2-structure}
+# A model with two hidden layers (one of 32 nodes, one of 16 nodes)
 model2 <- keras_model_sequential(input_shape = c(784)) |>
-  layer_dense(units = 64, activation = 'relu') |>
-  layer_dropout(rate = 0.2) |>
   layer_dense(units = 32, activation = 'relu') |>
   layer_dropout(rate = 0.2) |>
+  layer_dense(units = 26, activation = 'relu') |>
+  layer_dropout(rate = 0.2) |>
   layer_dense(units = 10, activation = 'softmax')
+```
 
+After setting up the structure, it is a good idea to use `summary()` as a 
+reality check to make sure things look right.
+
+```{r model-2-summary}
 # Size of model
 summary(model2)
+```
 
+Compared with our first model, which had 6,370 total parameters, we can see this 
+one is quite a bit larger!
+
+If we want to think about it visually, our model would look like:
+
+## TODO: Add model 2 image here
+
+We can do our final model setup with `compile()` and estimate the model 
+parameters with `fit()`. For specifics about the arguments we pass to each of 
+those two functions, see their use in the building of our first model, above.
+
+```{r model-2-compile-fit}
 # Set up some details of how we will fit the model
-model2 |> compile(
+model2 <- model2 |> compile(
   loss = 'categorical_crossentropy',
   optimizer = optimizer_rmsprop(),
   metrics = c('accuracy')
 )
 
-# Now we (finally) fit the model and store the history of the model. We provide
+# Fit the model and store the history of the model. We provide
 #    training_data: the pixel values on a scale of 0-1
 #    training_labels: the category of clothing the image represents
 #    epochs: how many tries to fine-tune the model
+#    validation_split: amount of data to set aside for evaluation
 history2 <- model2 |> fit(
   training_data, training_labels,
   epochs = 10,
   validation_split = 0.2
 )
+```
 
+We can also see the training progress with the `plot()` command:
+
+```{r model-2-plot}
 # Make a nice looking plot of the model fitting process
 plot(history2)
 ```
+
+Finally, we want to compare this second model's performance to that of our 
+first, smaller model, so we use `evaluate()` and store the result in a new 
+variable.
+
 ```{r model-2-evaluate}
-model2 |> evaluate(testing_data, testing_labels)
+eval2 <- model2 |> evaluate(testing_data, testing_labels)
+eval2
 ```
+
+For the model, the accuracy in predicting the image category is 0.79 - 0.81; 
+that is, our new model gets it right about `r round(10 * eval2$accuracy, 0)`% 
+of the time. Compared with the first model accuracy of 
+`r round(10 * eval2$accuracy, 0)`%, this is a modest, but not huge increase.
+When deciding on how large and complex a model to build, three important things 
+to consider are overfitting (i.e. a complex model may be really good a making 
+predictions on training data and perform poorly on testing data), underfitting 
+(i.e. a simple model may not do well at predicting at all), and computation 
+resources (i.e. larger models are just require more work by the computer!). For 
+more details about neural networks, see the 
+[Additional resources](#additional-resources) section at the end of this 
+lesson.
 
 ***
 
@@ -674,6 +723,28 @@ model2 |> evaluate(testing_data, testing_labels)
 
 Compare the accuracy of our neural network model to that of a random forest 
 model.
+
+```{r}
+library(randomForest)
+
+testing_rf <- testing[1:785]
+training_rf <- training[1:785]
+
+testing_rf$label <- as.factor(testing_rf$label)
+training_rf$label <- as.factor(training_rf$label)
+
+model_rf <- randomForest(label ~ .,
+                         data = training_rf,
+                         ntree = 50)
+
+predict_rf <- predict(model_rf, newdata = testing_rf)
+
+accuracy <- sum(predict_rf == testing_rf$label)/nrow(testing_rf)
+
+accuracy
+
+table(Predicted = predict_rf, Actual = testing_rf$label)
+```
 
 ***
 
