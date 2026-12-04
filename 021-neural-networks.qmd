@@ -463,6 +463,18 @@ So at this point, if we were to draw our model, it would look something like:
 
 ## TODO: Add model image here
 
+![Our first neural network model!](images/nnet-model-1.svg)
+
+You will note that the image above only shows a *portion* of our network, as 
+I could not fit all 784 input nodes into this image! If we think about the 
+parameters in our network, we can think of all the lines as being weight 
+parameters and all the nodes in the hidden and output layers also having 
+individual bias parameters. To help convey how large (in terms of the number of 
+parameters) these models are, consider just a few nodes of our network, with 
+the weight parameters indicated by *w* and bias parameters indicated by *b*.
+
+![That is a damn lot of parameters](images/nnet-model-1-zoom.svg)
+
 And we have one more step to tell R how to find the values for the parameters 
 in the model. We will not get too into the weeds here, but we use the 
 `compile()` function with the following information:
@@ -644,7 +656,7 @@ as we did for our first model (either way works fine).
 model2 <- keras_model_sequential(input_shape = c(784)) |>
   layer_dense(units = 32, activation = 'relu') |>
   layer_dropout(rate = 0.2) |>
-  layer_dense(units = 26, activation = 'relu') |>
+  layer_dense(units = 16, activation = 'relu') |>
   layer_dropout(rate = 0.2) |>
   layer_dense(units = 10, activation = 'softmax')
 ```
@@ -662,7 +674,10 @@ one is quite a bit larger!
 
 If we want to think about it visually, our model would look like:
 
-## TODO: Add model 2 image here
+![A more complex model, with two hidden layers](images/nnet-model-2.svg)
+
+Again, we are abbreviating the network, this time also not visualizing all of 
+the nodes in the two hidden layers.
 
 We can do our final model setup with `compile()` and estimate the model 
 parameters with `fit()`. For specifics about the arguments we pass to each of 
