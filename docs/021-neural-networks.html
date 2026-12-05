@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jeff Oliver">
+<meta name="dcterms.date" content="2026-12-04">
+
+<title>Introduction to neural networks in R – learn-r</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8dd2877e9b19a34d57901ba3514aadde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-EF6ZJH0577"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
+</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">learn-r</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="./index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./schedule.html"> 
+<span class="menu-text">Schedule</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./resources.html"> 
+<span class="menu-text">Additional Resources</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">Setup</a></li>
+  <li><a href="#getting-started" id="toc-getting-started" class="nav-link" data-scroll-target="#getting-started">Getting started</a>
+  <ul class="collapse">
+  <li><a href="#python" id="toc-python" class="nav-link" data-scroll-target="#python">Python</a></li>
+  <li><a href="#install-additional-r-packages" id="toc-install-additional-r-packages" class="nav-link" data-scroll-target="#install-additional-r-packages">Install additional R packages</a></li>
+  <li><a href="#set-up-neural-network-packages" id="toc-set-up-neural-network-packages" class="nav-link" data-scroll-target="#set-up-neural-network-packages">Set up neural network packages</a></li>
+  <li><a href="#download-data" id="toc-download-data" class="nav-link" data-scroll-target="#download-data">Download data</a></li>
+  </ul></li>
+  <li><a href="#data-transformation" id="toc-data-transformation" class="nav-link" data-scroll-target="#data-transformation">Data transformation</a></li>
+  <li><a href="#a-small-neural-network" id="toc-a-small-neural-network" class="nav-link" data-scroll-target="#a-small-neural-network">A small neural network</a>
+  <ul class="collapse">
+  <li><a href="#data-wrangling" id="toc-data-wrangling" class="nav-link" data-scroll-target="#data-wrangling">Data wrangling</a></li>
+  <li><a href="#network-setup" id="toc-network-setup" class="nav-link" data-scroll-target="#network-setup">Network setup</a></li>
+  </ul></li>
+  <li><a href="#a-slightly-larger-neural-network" id="toc-a-slightly-larger-neural-network" class="nav-link" data-scroll-target="#a-slightly-larger-neural-network">A (slightly) larger neural network</a></li>
+  <li><a href="#comparison-with-another-model" id="toc-comparison-with-another-model" class="nav-link" data-scroll-target="#comparison-with-another-model">Comparison with another model</a>
+  <ul class="collapse">
+  <li><a href="#data-setup-for-random-forest" id="toc-data-setup-for-random-forest" class="nav-link" data-scroll-target="#data-setup-for-random-forest">Data setup for random forest</a></li>
+  </ul></li>
+  <li><a href="#fitting-a-random-forest-model" id="toc-fitting-a-random-forest-model" class="nav-link" data-scroll-target="#fitting-a-random-forest-model">Fitting a random forest model</a></li>
+  <li><a href="#model-predictions-and-evaluation" id="toc-model-predictions-and-evaluation" class="nav-link" data-scroll-target="#model-predictions-and-evaluation">Model predictions and evaluation</a>
+  <ul class="collapse">
+  <li><a href="#bonus-track-data-wrangling" id="toc-bonus-track-data-wrangling" class="nav-link" data-scroll-target="#bonus-track-data-wrangling">Bonus Track: Data Wrangling</a>
+  <ul class="collapse">
+  <li><a href="#or-how-did-we-get-here" id="toc-or-how-did-we-get-here" class="nav-link" data-scroll-target="#or-how-did-we-get-here">Or, How Did We Get Here?</a></li>
+  </ul></li>
+  <li><a href="#additional-resources" id="toc-additional-resources" class="nav-link" data-scroll-target="#additional-resources">Additional resources</a></li>
+  </ul></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="021-neural-networks.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Introduction to neural networks in R</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Jeff Oliver </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 4, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Neural networks provide a means of making predictions for problems too difficult to solve with linear models. This introductory tutorial will briefly introduce the concept of artificial neural networks and work through and example of image classification.</p>
+<section id="learning-objectives" class="level4">
+<h4 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h4>
+<p>After this lesson, learners should be able to:</p>
+<ol type="1">
+<li>Install packages necessary to build neural network and random forest models.</li>
+<li>Split data into testing set and training set.</li>
+<li>Build a neural network model for classification.</li>
+<li>Build a random forest model for classification.</li>
+<li>Compare model performance.</li>
+</ol>
+<p>A large field of data science involves identifying what group an observation belongs to. This includes things like image categorization. In this workshop we will build a neural network to classify images and compare the model’s performance with a tree-based approach.</p>
+</section>
+<section id="disclaimer" class="level4">
+<h4 class="anchored" data-anchor-id="disclaimer">Disclaimer</h4>
+<p>This lesson is designed to show how to get started with artificial neural networks in R. It is <em>not</em> intended to provide significant conceptual knowledge of neural networks. There are several <a href="#additional-resources">Additional resources</a> at the end of this lesson that provide more in-depth consideration of neural networks.</p>
+</section>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+<p>First we need to setup our development environment. Open RStudio and create a new project via:</p>
+<ul>
+<li>File &gt; New Project…</li>
+<li>Select ‘New Directory’</li>
+<li>For the Project Type select ‘New Project’</li>
+<li>For Directory name, call it something like “r-stats” (without the quotes)</li>
+<li>For the subdirectory, select somewhere you will remember (like “My Documents” or “Desktop”)</li>
+</ul>
+<p>We need to create two folders: ‘data’ will store the data we will be analyzing, and ‘output’ will store the results of our analyses.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="at">path =</span> <span class="st">"data"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="at">path =</span> <span class="st">"output"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<hr>
+</section>
+<section id="getting-started" class="level2">
+<h2 class="anchored" data-anchor-id="getting-started">Getting started</h2>
+<section id="python" class="level3">
+<h3 class="anchored" data-anchor-id="python">Python</h3>
+<p>Wait, I’m here for an R lesson.</p>
+<p>True, but to get the most out of what neural networks can do, we will be relying on the Python programming language to do most of the heavy lifting. Don’t worry - we will not be writing any Python code, R will handle that in the background. But we do need to make sure Python is installed on your machine. To do so will vary based on your operating system:</p>
+<section id="windows" class="level4">
+<h4 class="anchored" data-anchor-id="windows">Windows</h4>
+<ol type="1">
+<li>Press the Windows Key, type <code>cmd</code>, and press Enter.</li>
+<li>Type <code>where python</code> and press Enter.</li>
+</ol>
+</section>
+<section id="macos-linux" class="level4">
+<h4 class="anchored" data-anchor-id="macos-linux">MacOS &amp; Linux</h4>
+<ol type="1">
+<li>Open the Terminal app (on Mac, press Cmd + Space and search for “Terminal”).</li>
+<li>Type <code>which python3</code> and press Enter.</li>
+</ol>
+<p>If Python is installed on your machine, it should print out a path (a series of folder names) where Python is installed. If <em>nothing</em> prints, then it means Python could not be found on your system and you should proceed with installing Python. To do so, you can install it from the Python page at <a href="https://www.python.org/">python.org</a>. There is also a nice step-by-step tutorial to help with installation at <a href="https://sarahstueve.github.io/learn-python/setup.html">https://sarahstueve.github.io/learn-python/setup.html</a> (Select “The traditional way” tab and stop before the “Download VSCode” step).</p>
+<p>After installation, be sure to double-check the installation worked by following the directions above for finding Python on your operating system.</p>
+</section>
+<section id="linux-extras" class="level4">
+<h4 class="anchored" data-anchor-id="linux-extras">Linux extras</h4>
+<p>For those of you who are using Linux, there are two more packages you need to have installed in addition to Python (these are not necessary for the Windows and MacOS folks). These are the python3-venv and python3-dev packages. For example, on Ubuntu, you can install these via:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install python3-venv python3-dev</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>I leave it to the readers of other Linux distributions to figure out how to install those packages for their OS.</p>
+</section>
+</section>
+<section id="install-additional-r-packages" class="level3">
+<h3 class="anchored" data-anchor-id="install-additional-r-packages">Install additional R packages</h3>
+<p>There are <em>two</em> additional R packages that will need to be installed. The first package is required for the neural network model, and the second package is required for the random forest model:</p>
+<ul>
+<li>keras3</li>
+<li>randomForest</li>
+</ul>
+<p>To install these, run:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"keras3"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"randomForest"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="set-up-neural-network-packages" class="level3">
+<h3 class="anchored" data-anchor-id="set-up-neural-network-packages">Set up neural network packages</h3>
+<p>While many packages in R are ready to use once they are installed, our neural network package (keras3) needs to check our Python installation to make sure it has all the necessary <em>Python</em> packages to run. To get things setup, we will need to run a command for R to set up some of this machinery in the background.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(keras3)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">op_convert_to_tensor</span>(<span class="st">"Hello World!"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>tf.Tensor(b'Hello World!', shape=(), dtype=string)</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Error
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If these <code>library()</code> steps resulted in an error, your machine is not ready for the remainder of the lesson. If this is the case, you can look at the <a href="https://cran.r-project.org/web/packages/keras3/vignettes/getting_started.html">documentation for the keras3 package</a> to see if you can fix things. If that does not work, I recommend heading to Google Colab and starting a new R session there. If you do use Google Colab, follow the following steps:</p>
+<ol type="1">
+<li>Create a new notebook.</li>
+<li>Make sure you are running an R session by clicking the “Connect” button, selecting “Change Runtime Type”, and in the “Runtime Type” drop-down menu select “R”, and click “Save”.</li>
+<li>Create a new code cell at the top of the notebook, paste the following code into the block and execute the cell:</li>
+</ol>
+<pre><code>system("sudo apt-get update &amp;&amp; sudo apt-get install -y python3-venv python3-pip python3-dev", wait = TRUE, ignore.stdout = FALSE, ignore.stderr = FALSE)</code></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="download-data" class="level3">
+<h3 class="anchored" data-anchor-id="download-data">Download data</h3>
+<p>The data we are using are a subset from the Fashion MNIST data, or “FMNIST”. The FMNIST data are grayscale images, where each images shows one of ten different fashion articles (e.g.&nbsp;shirt, dress, bag). Each image is 28x28 pixels, with values from 0-255, where 0 is pure black and 255 is white. The image below shows 20 examples: 10 images classified as “bags” and 10 images classified as “Ankle boots”.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/fmnist-examples.png" class="img-fluid figure-img"></p>
+<figcaption>Sample images of bags and boots from FMINST dataset</figcaption>
+</figure>
+</div>
+<p>The <a href="https://github.com/fendy07/FMNIST-DeepLearning">original dataset</a> (70,000 images!) is much larger that we will want to work with today. Instead, we will use a much smaller dataset that (1) is a sample of only 7,000 images and (2) has already converted the 28x28 images into a format that R can work with (more about this later). For now, go ahead and download the file from <a href="https://bit.ly/fmnist-data">https://bit.ly/fmnist-data</a> or <a href="https://raw.githubusercontent.com/jcoliver/learn-r/refs/heads/gh-pages/data/fmnist-subsample.csv">https://raw.githubusercontent.com/jcoliver/learn-r/refs/heads/gh-pages/data/fmnist-subsample.csv</a> (the former just redirects to the latter). You should be able to right-click or control-click on the link and select “Save As…” to download the file. Make sure you download the file to the “data” folder you created earlier (or move the file to the “data” folder if your web browser automatically downloads files to a specific destination such as your “Downloads” folder).</p>
+<hr>
+</section>
+</section>
+<section id="data-transformation" class="level2">
+<h2 class="anchored" data-anchor-id="data-transformation">Data transformation</h2>
+<p>While we are not going to have to worry (much) about transforming image data into a form that we can analyze with neural networks, a brief overview is warranted. At the end of the day, R needs numbers to work with. And really, it wants the numbers in a tabular format, with one row of numbers for each observation. In our case, each row should correspond to one image and each cell in a row should correspond to one pixel in the image. The general approach is:</p>
+<ol type="1">
+<li>Convert pixels to a numeric values. For grayscale images like the ones we will work with in this lesson, white pixels have a value of 255, black pixels have a value of 0, and 50% gray pixels have a value of 127. A image that is 4 pixels wide and 4 pixels high would have a total of 4 x 4 = 16 values.</li>
+<li>Reshape the data so each row of pixel values is placed end-to-end in a single row. For example, a 4x4 image would result in a single row of 16 values.</li>
+<li>Repeat the process for every image, building a data set where each row in the table represents a single image.</li>
+</ol>
+<p>The example illustrated below uses a 4x4 pixel image of a turtle, which has gray legs and head and a white shell (I didn’t say it was a <em>good</em> image).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/nnet-data-transform.svg" class="img-fluid figure-img"></p>
+<figcaption>Example data transformation for poorly drawn animals</figcaption>
+</figure>
+</div>
+<hr>
+</section>
+<section id="a-small-neural-network" class="level2">
+<h2 class="anchored" data-anchor-id="a-small-neural-network">A small neural network</h2>
+<p>We will build a small neural network, following some additional data wrangling that we need to do.</p>
+<section id="data-wrangling" class="level3">
+<h3 class="anchored" data-anchor-id="data-wrangling">Data wrangling</h3>
+<p>We start by loading the data for the images into R’s memory.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fmnist <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file =</span> <span class="st">"data/fmnist-subsample.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Like many machine learning approaches, we will need to separate our data into two separate piles: one set of data that we will use to fit (or ‘train’) the neural network model and one set of the data that we will use to evaluate (or ‘test’) the model performance. This split, often referred to as the training/ testing split allows us to assess how well our model performs on data that the model has not ‘seen’. Thankfully, the data we just loaded into R have that information included in a column called <code>training</code>, where a value of 0 indicates the data are testing data and a value of 1 indicates the data are to be used for training. We will make two separate datasets based on the value in the <code>training</code> column:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Separate data into testing/training</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>testing <span class="ot">&lt;-</span> fmnist[fmnist<span class="sc">$</span>training <span class="sc">==</span> <span class="dv">0</span>, ]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>training <span class="ot">&lt;-</span> fmnist[fmnist<span class="sc">$</span>training <span class="sc">==</span> <span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In the code above, you will note we used some maybe funny syntax, with square brackets and hanging commas. If we look to the right hand side of the assignment operator (<code>&lt;-</code>), we have two different subsetting commands. The first is:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>fmnist[fmnist<span class="sc">$</span>training <span class="sc">==</span> <span class="dv">0</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Here we are telling R to pull out data from the <code>fmnist</code> data (the <code>fmnist[</code> part of the code), but only those rows where the value in the <code>training</code> column is equal to 0 (the <code>fmnist$training == 0</code> part). Because we want <em>all</em> the columns, we leave a blank space after the comma (the <code>, ]</code> part). Thinking about this abstractly, the code works like this:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>new dataset <span class="ot">&lt;-</span> original dataset [criteria <span class="cf">for</span> matching rows, criteria <span class="cf">for</span> matching columns]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If either criteria is blank, R will return all rows/columns. In our case, we left the criteria for matching columns blank, so the resulting data has all of the columns of the original dataset.</p>
+<section id="what-good-are-labels" class="level4">
+<h4 class="anchored" data-anchor-id="what-good-are-labels">What good are labels?</h4>
+<p>In machine learning, when dealing with categorization problems (also known as classification problems), you will often encounter the term “label”. In most cases, this the the fancy term we use for “category”. That is, for the FMNIST data we are using, each image has a “label”, which is the article of fashion the image represents. Because numbers are easier to store than words, our data has each image labeled with numbers 0-9 (ten numbers total). Each number corresponds to an article of clothing or accessory:</p>
+<style type="text/css">
+.table {
+    width: 30%;
+}
+</style>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Label</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">T-shirt/top</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Trouser</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Pullover</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;">Dress</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;">Coat</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td style="text-align: left;">Sandal</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">6</td>
+<td style="text-align: left;">Shirt</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">Sneaker</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">8</td>
+<td style="text-align: left;">Bag</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">9</td>
+<td style="text-align: left;">Ankle Boot</td>
+</tr>
+</tbody>
+</table>
+<p>For our neural network, though, we need to explicitly tell R to treat these label values like categories instead of numbers. So we start by pulling out the labels (just a number between 0 and 9, remember), then telling R they are categorical, not numeric, data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out labels to store separately</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>testing_labels <span class="ot">&lt;-</span> testing<span class="sc">$</span>label</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>training_labels <span class="ot">&lt;-</span> training<span class="sc">$</span>label</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># For the neural network program, we want the labels to be treated as </span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co"># categories, not numbers</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>testing_labels <span class="ot">&lt;-</span> <span class="fu">to_categorical</span>(<span class="at">x =</span> testing_labels, <span class="at">num_classes =</span> <span class="dv">10</span>)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>training_labels <span class="ot">&lt;-</span> <span class="fu">to_categorical</span>(<span class="at">x =</span> training_labels, <span class="at">num_classes =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>White lies
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If you are paying close attention to your Environment tab, you will see two new Data objects, <code>testing_labels</code> and <code>training_labels</code>, both of witch are listed as numeric objects (as opposed to Factors, which is how R normally stores categorical data). This is because of how the neural network package keras3 deals with categorical data. Find out more by looking at the documentation for the <code>to_categorical()</code> function (i.e.&nbsp;run <code>?keras3::to_categorical</code>).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="data-without-labels" class="level4">
+<h4 class="anchored" data-anchor-id="data-without-labels">Data without labels</h4>
+<p>We now want to pull out just the image data (that is, the data with the numeric value showing how light or dark each pixel is). While we are doing this, we also want to move away from a data frame (which can have columns with different kinds of data) to a matrix, which takes up less memory, but can only contain one kind of data (in this case, it will contain only numeric data).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out data (no label column, no training column)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>testing_data <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(testing[, <span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">786</span>)])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>training_data <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(training[, <span class="sc">-</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">786</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>In many image files, pixels take a value between 0 and 255. That is the case here, too. But to make things a little easier on our model, we are going to rescale the data so the maximum value is one (the minimum value stays at zero).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rescale the values from 0 to 255 to 0 to 1</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>testing_data <span class="ot">&lt;-</span> testing_data<span class="sc">/</span><span class="dv">255</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>training_data <span class="ot">&lt;-</span> training_data<span class="sc">/</span><span class="dv">255</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>As a little reality check, we can actually print one of these images to our R plot viewer. We need to to a little data wrangling to change the data back to a 28x28 matrix (right now all the image data are in a single row with 786 cells). After we do the data wrangling, we use <code>plot(as.raster())</code> to view our image.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Look at one of the training images (here we are looking at the one in row 3)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>test_image <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> training_data[<span class="dv">3</span>, ],</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">nrow =</span> <span class="dv">28</span>, <span class="at">ncol =</span> <span class="dv">28</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.raster</span>(test_image))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="021-neural-networks_files/figure-html/print-one-image-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The example above should show an image of a hand bag (albeit a very low resolution image, remember, only 28x28 pixels). You can test this out with any of the data. Try looking at different images by using a separate row of data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Try the image in row 200</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>test_image <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> training_data[<span class="dv">200</span>, ],</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">nrow =</span> <span class="dv">28</span>, <span class="at">ncol =</span> <span class="dv">28</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.raster</span>(test_image))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="021-neural-networks_files/figure-html/print-another-image-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Row 200 is an image of some serious footwear!</p>
+</section>
+</section>
+<section id="network-setup" class="level3">
+<h3 class="anchored" data-anchor-id="network-setup">Network setup</h3>
+<p>To create neural networks in the keras3 package, there are effectively four steps:</p>
+<ol type="1">
+<li>Tell R how much input data we have.</li>
+<li>Tell R the structure of the model, including output.</li>
+<li>Tell R how to fit the parameters of the model.</li>
+</ol>
+<p>After those three steps we can actually fit the model (by ‘fit’ I mean the step where R figures out the values for all the neural network parameters).</p>
+<p>So, step 1 is to tell R how much input data we have. This is known as our <strong>input layer</strong>. In our case, our input layer has 784 nodes, one node for each pixel in the image. We use the function <code>keras_model_sequential()</code> for this first step:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Start setting up our model. Here will tell it about the input data - 784 </span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># columns, one column for each pixel in the image. This is the first layer of </span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># our model</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">keras_model_sequential</span>(<span class="at">input_shape =</span> <span class="fu">c</span>(<span class="dv">784</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Next is what is known as a <strong>hidden layer</strong>. These are the nodes that connect our input layer to our output layer. Note our model will only have one hidden layer, but we could have more if we wanted to (we will try a model with two hidden layers later in the lesson). When we set up this hidden layer, we also tell R to set aside part of the data during this step to allow unbiased evaluation of the model during parameter optimization. This is sort of like a <em>second</em> training/testing data split, but R is going to handle this one in the background. For these steps, we need to tell R (1) how many nodes are in this hidden layer and (2) how much data to set aside for evaluation. In this model, we will use 32 nodes for this hidden layer and set aside 20% of our data for evaluation. The one additional thing we tell R is to use a special function for finding values in our model. In this case, we are going to use a <a href="https://en.wikipedia.org/wiki/Rectified_linear_unit">rectified linear unit activation function</a>. I will leave it to the reader to learn more about this function. To set this, we pass <code>activation = 'relu</code> when setting up our hidden layer with <code>layer_dense()</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># We add more information about our model, we want one hidden layer that has 8</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># nodes, setting aside 20% of the data for evaluation</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dense</span>(<span class="at">units =</span> <span class="dv">8</span>, <span class="at">activation =</span> <span class="st">'relu'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dropout</span>(<span class="at">rate =</span> <span class="fl">0.2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Finally, we need to add an <strong>output layer</strong>. This is the last layer of our network and provides the probability that a specific image is of a particular piece of fashion. Remember, our goal is to build a model that will take an image of an article of clothing and predict what <em>kind</em> of clothing it is (e.g.&nbsp; bag, shoe, shirt). In contrast to our hidden layer, we are going to use a different function for finding model parameter values. In this case, we are going to use the <a href="https://en.wikipedia.org/wiki/Softmax_function">softmax function</a>. As above, we won’t go into any more details about this function, other than to say it is commonly used for the last (output) layer in a neural network.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dense</span>(<span class="at">units =</span> <span class="dv">10</span>, <span class="at">activation =</span> <span class="st">'softmax'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>At this point, our model structure is all set up and we can look at the size (in terms of the number of parameters) of the model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Look at the model structure, in terms of number of parameters</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Model: "sequential"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                      ┃ Output Shape             ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (Dense)                     │ (None, 8)                │         6,280 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dropout (Dropout)                 │ (None, 8)                │             0 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dense_1 (Dense)                   │ (None, 10)               │            90 │
+└───────────────────────────────────┴──────────────────────────┴───────────────┘
+ Total params: 6,370 (24.88 KB)
+ Trainable params: 6,370 (24.88 KB)
+ Non-trainable params: 0 (0.00 B)</code></pre>
+</div>
+</div>
+<p>Considering each row in the table above:</p>
+<ol type="1">
+<li>This is our first hidden layer of nodes. There are two important takeaways from this row. First, it shows how many nodes are in this layer in the <strong>Output Shape</strong> column: 8. Great! This exactly what we wanted. Second, this hidden layer has 6,280 parameters. Wow. That is a lot. But how do we arrive at that number? Each node in a layer of the network is connected to nodes in the prior layer through a set of parameters called weights (usually abbreviated as <em>w</em>). So, each of the 784 input nodes (our first layer) are connected to each of the 8 nodes of our hidden layer (our second layer). If we count all those weights, we end up with 784 x 8 = 6,272 parameters. Hmm…that does not match the table above. What gives? It turns out there is an additional set of parameters that are estimated: these are the bias parameters (abbreviated <em>b</em>) for each of the “recipient” nodes. That is, we have a bias parameter for each of those 8 nodes. If we re-do our math, considering this, we have (784 x 8) + 8 = 6,280, which is exactly the number of parameters the table above it telling us!</li>
+<li>The second row is just telling us that a portion of the data will be set aside during this parameter estimation step (in our model, the amount of data set aside is fixed at 20%, and so this step requires zero parameters to be estimated).</li>
+<li>The third and final row is the output layer of our network has 330 parameters. Considering that the hidden layer has 8 nodes and the output layer has 10 nodes, this almost makes sense. Considering the connections between the nodes of those two layers, we would need to estimate 8 x 10 = 80 weight parameters. But just like the hidden layer, there is an additional set of bias parameters for each of the nodes in the output layer (so 10 more parameters). The updated math is then (8 x 10) + 10 = 90 parameters for this layer.</li>
+</ol>
+<p>So at this point, if we were to draw our model, it would look something like:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/nnet-model-1.svg" class="img-fluid figure-img"></p>
+<figcaption>Our first neural network model!</figcaption>
+</figure>
+</div>
+<p>You will note that the image above only shows a <em>portion</em> of our network, as I could not fit all 784 input nodes into this image! If we think about the parameters in our network, we can think of all the lines as being weight parameters and all the nodes in the hidden and output layers also having individual bias parameters. To help convey how large (in terms of the number of parameters) these models are, consider just a few nodes of our network, with the weight parameters indicated by <em>w</em> and bias parameters indicated by <em>b</em>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/nnet-model-1-zoom.svg" class="img-fluid figure-img"></p>
+<figcaption>That is a damn lot of parameters</figcaption>
+</figure>
+</div>
+<p>And we have one more step to tell R how to find the values for the parameters in the model. We will not get too into the weeds here, but we use the <code>compile()</code> function with the following information:</p>
+<ul>
+<li><code>loss</code>: because we have 10 different categories of fashion in our data set, our model will estimate, for each image, the probability that the image is each of the different categories (10 probabilities for each image). Because we have more than one output node (we have 10), we will use <a href="https://en.wikipedia.org/wiki/Cross-entropy">cross-entropy</a> to compare the label (that is, the category of fashion the image is representing) with the predicted value.</li>
+<li><code>optimizer</code>: we will base parameter optimization on root mean square propagation with <code>optimizer_rmsprop()</code> (Do a web search for “RMSprop optimization” for more information).</li>
+<li><code>metrics</code>: we tell R to use accuracy as the means of assessing how well the model performs.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up some details of how we will fit the model</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span> <span class="fu">compile</span>(</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">loss =</span> <span class="st">'categorical_crossentropy'</span>,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer =</span> <span class="fu">optimizer_rmsprop</span>(),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">metrics =</span> <span class="fu">c</span>(<span class="st">'accuracy'</span>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Now we are ready to fit the model! And by fit, I mean R will estimate values for all those parameters in the image above. Those parameter values will ultimately be used to predict which category each image in our testing data belongs to. We need to provide four pieces of information to the <code>fit()</code> function:</p>
+<ul>
+<li><code>training_data</code>: the training image data (the matrix of pixel values 0-1)</li>
+<li><code>training_labels</code>: the category each image belongs to</li>
+<li><code>epochs</code>: how many times R should try to fine-tune the model</li>
+<li><code>validation_split</code>: proportion of data to set aside for evaluation; this is a <em>separate</em> split from the training/testing segregation we did previously.</li>
+</ul>
+<p>When we run the code below, R may display a graph of the progress of model fitting. We will skip the plot for now, choosing instead to create a plot after the model is finished. Run the code below to create (maybe) your first complete neural network model!</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we (finally) fit the model and store the history of the model. We provide</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co">#    training_data: the pixel values on a scale of 0-1</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co">#    training_labels: the category of clothing the image represents</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co">#    epochs: how many tries to fine-tune the model</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>history <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span> <span class="fu">fit</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  training_data, training_labels,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">epochs =</span> <span class="dv">10</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">validation_split =</span> <span class="fl">0.2</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>At this point, our model should be fit. We can plot the progress of this fitting process for our model; at each fine-tuning point (the “epochs” we set, above), we can see gradual increases in model performance by using the <code>plot()</code> function on the model <code>history</code> object.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Make a nice looking plot of the model fitting process</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(history)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="021-neural-networks_files/figure-html/model-1-plot-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>In the resulting output, we have two plots: the upper plot shows accuracy and the lower plot shows loss. To generalize, accuracy shows what the model gets right at the end of each epoch, while loss shows what the model got wrong during each epoch. While these measures are related, they don’t measure exactly the same thing. If you want to learn more about these two measures, there is a nice <a href="https://stackoverflow.com/a/34519264">post on Stack Overflow</a>.</p>
+<p>We need to take one more step to really see how well our model performed. That is, we need to <strong>test</strong> the model with those data that we set aside early in the lesson. We provide the testing data, which are the values for those 784 pixels in each image, and the testing labels, which identify which category of fashion the image belongs to.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we use our testing data, that were not used to fit the model, to see how </span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># well the model performs on data it has not seen</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>eval <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span> <span class="fu">evaluate</span>(testing_data, testing_labels)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the values stored in the eval variable</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>eval</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>$accuracy
+[1] 0.767
+
+$loss
+[1] 0.7053743</code></pre>
+</div>
+</div>
+<p>We are going to skip a discussion on loss, and instead just focus on accuracy as the evaluation metric for our model. In our case, we see an accuracy around 0.76 - 0.79, which means that, for those testing data, our neural network model predictions were correct 76 - 79% of the time. Not too bad!</p>
+<p>We can also take a look at the images that our model made incorrect predictions for. To do this, we can use our model to make predictions for all the images in the testing data set, pull out one example where the prediction does not match the actual value, and print out the image like we did earlier in the lesson.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate, for each image, the probability that it belongs to each of the </span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="co"># different categories (10 probabilities per image)</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>probs <span class="ot">&lt;-</span> model <span class="sc">|&gt;</span> <span class="fu">predict</span>(testing_data)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the probabilities and pull out the "best match" for each image</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>predicted_label <span class="ot">&lt;-</span> <span class="fu">max.col</span>(probs) <span class="sc">-</span> <span class="dv">1</span>L</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We now have a vector (think of this as a single column of data) of all the predicted categories for each image in our test data set. We want to compare those predictions to actual categories and pull out one example where the predicted category is different from the actual category (for example, an image where our model says it is a bag, but the image actually shows a coat). Here we use the <code>which()</code> command, which is useful for identifying the rows that match a certain criteria. Here we want to know which rows of our data have predictions different from the actual category of fashion to which the image belongs.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Find all the mismatches, and pull out the first one</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>row_mismatch <span class="ot">&lt;-</span> <span class="fu">which</span>(predicted_label <span class="sc">!=</span> testing<span class="sc">$</span>label)[<span class="dv">1</span>]</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Show predicted and actual category</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">message</span>(<span class="st">"Predicted: "</span>, predicted_label[row_mismatch])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Predicted: 4</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">message</span>(<span class="st">"Actual: "</span>, testing<span class="sc">$</span>label[row_mismatch])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Actual: 6</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>That $
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>You may notice a slight difference in how we access the predicted values from how we access the actual values from the testing data set.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># No $ in predicted label extraction</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>predicted_label[row_mismatch]</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co"># $ in testing data label extraction</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>testing<span class="sc">$</span>label[row_mismatch]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The difference arises due to different data structures:</p>
+<ul>
+<li>The predicted labels are stored in a <em>vector</em> (<code>predicted_label</code>), which is a one-dimensional data structure (it is like a single column of data in a table).</li>
+<li>The testing data labels (the actual label, or category, to which an image belongs) are stored in a <em>data frame</em> (<code>testing</code>), a two-dimensional data structure (with rows (commonly considered the first dimension) and columns (generally the second dimension)). We use the dollar sign (<code>$</code>) to indicate which column we want to pull out from that data frame (in this case, we want the information stored in the <code>label</code> column).</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Like we did before, we can use the row number with the testing data to print an image of this example. We stored the row in the <code>row_mismatch</code> variable; if you are curious to know which row it is, you can type the name of the variable (`row_mismatch``) into the console and press ‘Enter’.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Image</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>wrong_image <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> testing_data[row_mismatch, ],</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">nrow =</span> <span class="dv">28</span>, <span class="at">ncol =</span> <span class="dv">28</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">as.raster</span>(wrong_image))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="021-neural-networks_files/figure-html/model-1-wrong-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>While we cannot say for sure why our model got this image wrong, we can see some similarities between the predicted and actual categories.</p>
+<hr>
+</section>
+</section>
+<section id="a-slightly-larger-neural-network" class="level2">
+<h2 class="anchored" data-anchor-id="a-slightly-larger-neural-network">A (slightly) larger neural network</h2>
+<p>We are not limited to a single hidden layer; we can create networks with, really, as many internal layers as we want. One reason we might do this is to improve the performance of our model, in terms of making more accurate predictions. For this next model, we will have <em>two</em> hidden layers: one hidden layer of 32 nodes and one hidden layer of 16 nodes (remember our first model had a single hidden layer of 8 nodes). We can actually build the entire model at once, using the pipe operator (<code>|&gt;</code>), rather than in a step-by-step manner as we did for our first model (either way works fine).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A model with two hidden layers (one of 32 nodes, one of 16 nodes)</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">keras_model_sequential</span>(<span class="at">input_shape =</span> <span class="fu">c</span>(<span class="dv">784</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dense</span>(<span class="at">units =</span> <span class="dv">32</span>, <span class="at">activation =</span> <span class="st">'relu'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dropout</span>(<span class="at">rate =</span> <span class="fl">0.2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dense</span>(<span class="at">units =</span> <span class="dv">16</span>, <span class="at">activation =</span> <span class="st">'relu'</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dropout</span>(<span class="at">rate =</span> <span class="fl">0.2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">layer_dense</span>(<span class="at">units =</span> <span class="dv">10</span>, <span class="at">activation =</span> <span class="st">'softmax'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After setting up the structure, it is a good idea to use <code>summary()</code> as a reality check to make sure things look right.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Size of model</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Model: "sequential_1"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                      ┃ Output Shape             ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_2 (Dense)                   │ (None, 32)               │        25,120 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dropout_1 (Dropout)               │ (None, 32)               │             0 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dense_3 (Dense)                   │ (None, 16)               │           528 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dropout_2 (Dropout)               │ (None, 16)               │             0 │
+├───────────────────────────────────┼──────────────────────────┼───────────────┤
+│ dense_4 (Dense)                   │ (None, 10)               │           170 │
+└───────────────────────────────────┴──────────────────────────┴───────────────┘
+ Total params: 25,818 (100.85 KB)
+ Trainable params: 25,818 (100.85 KB)
+ Non-trainable params: 0 (0.00 B)</code></pre>
+</div>
+</div>
+<p>Compared with our first model, which had 6,370 total parameters, we can see this one is quite a bit larger!</p>
+<p>If we want to think about it visually, our model would look like:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/nnet-model-2.svg" class="img-fluid figure-img"></p>
+<figcaption>A more complex model, with two hidden layers</figcaption>
+</figure>
+</div>
+<p>Again, we are abbreviating the network, this time also not visualizing all of the nodes in the two hidden layers.</p>
+<p>We can do our final model setup with <code>compile()</code> and estimate the model parameters with <code>fit()</code>. For specifics about the arguments we pass to each of those two functions, see their use in the building of our first model, above.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up some details of how we will fit the model</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> model2 <span class="sc">|&gt;</span> <span class="fu">compile</span>(</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">loss =</span> <span class="st">'categorical_crossentropy'</span>,</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">optimizer =</span> <span class="fu">optimizer_rmsprop</span>(),</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">metrics =</span> <span class="fu">c</span>(<span class="st">'accuracy'</span>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit the model and store the history of the model. We provide</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="co">#    training_data: the pixel values on a scale of 0-1</span></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="co">#    training_labels: the category of clothing the image represents</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a><span class="co">#    epochs: how many tries to fine-tune the model</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a><span class="co">#    validation_split: amount of data to set aside for evaluation</span></span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>history2 <span class="ot">&lt;-</span> model2 <span class="sc">|&gt;</span> <span class="fu">fit</span>(</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>  training_data, training_labels,</span>
+<span id="cb36-15"><a href="#cb36-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">epochs =</span> <span class="dv">10</span>,</span>
+<span id="cb36-16"><a href="#cb36-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">validation_split =</span> <span class="fl">0.2</span></span>
+<span id="cb36-17"><a href="#cb36-17" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can also see the training progress with the <code>plot()</code> command:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Make a nice looking plot of the model fitting process</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(history2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="021-neural-networks_files/figure-html/model-2-plot-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Finally, we want to compare this second model’s performance to that of our first, smaller model, so we use <code>evaluate()</code> and store the result in a new variable.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>eval2 <span class="ot">&lt;-</span> model2 <span class="sc">|&gt;</span> <span class="fu">evaluate</span>(testing_data, testing_labels)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>32/32 - 0s - 1ms/step - accuracy: 0.8160 - loss: 0.5471</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>eval2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$accuracy
+[1] 0.816
+
+$loss
+[1] 0.547054</code></pre>
+</div>
+</div>
+<p>For the model, the accuracy in predicting the image category is 0.79 - 0.81; that is, our new model gets it right about 82% of the time. Compared with the first model accuracy of 77%, this is a modest, but not huge increase. When deciding on how large and complex a model to build, three important things to consider are overfitting (i.e.&nbsp;a complex model may be really good a making predictions on training data and perform poorly on testing data), underfitting (i.e.&nbsp;a simple model may not do well at predicting at all), and computation resources (i.e.&nbsp;larger models are just require more work by the computer!). For more details about neural networks, see the <a href="#additional-resources">Additional resources</a> section at the end of this lesson.</p>
+<hr>
+</section>
+<section id="comparison-with-another-model" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-with-another-model">Comparison with another model</h2>
+<p>When building predictive classification models (which is the type of model we just built with our neural network models), we usually want to compare the model performance with other approaches. Here we will use another common method in machine learning, a random forest model. Since the focus of this lesson is neural networks, I refer readers to the <a href="#additional-resources">Additional resources</a> section at the end of this lesson for links to learn about random forests.</p>
+<section id="data-setup-for-random-forest" class="level3">
+<h3 class="anchored" data-anchor-id="data-setup-for-random-forest">Data setup for random forest</h3>
+<p>The data will need to be in a slightly different format for a random forest model. Specifically, we will want to have our label information in the same data frame as the image data (i.e.&nbsp;the pixel values).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the randomForest package for R</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(randomForest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>randomForest 4.7-1.2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type rfNews() to see new features/changes/bug fixes.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pull out the pixel data (columns 2-784) and label information (column 1) from </span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the testing dataset and the training data set</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>testing_rf <span class="ot">&lt;-</span> testing[<span class="dv">1</span><span class="sc">:</span><span class="dv">785</span>]</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>training_rf <span class="ot">&lt;-</span> training[<span class="dv">1</span><span class="sc">:</span><span class="dv">785</span>]</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the label, which is currently stored as an integer, to a factor, so R </span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="co"># treats it as a category and not a number</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>testing_rf<span class="sc">$</span>label <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(testing_rf<span class="sc">$</span>label)</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>training_rf<span class="sc">$</span>label <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(training_rf<span class="sc">$</span>label)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="fitting-a-random-forest-model" class="level1">
+<h1>Fitting a random forest model</h1>
+<p>After our data is all prepared, we build a random forest model much like we would a regression model where we tell R the name of the column with our response variable (in this case <code>label</code>) and the names of the columns with our predictor variables (in this case, all the other columns, which we can shorthand by just using a dot, <code>.</code>). We are going to set the number of trees to save during the fitting process to a fairly low number (50), given our time constraints. Finally, we only provide the training data at this step, just like when we fit our neural network models. Note that the code below may take a few seconds to finish running.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>model_rf <span class="ot">&lt;-</span> <span class="fu">randomForest</span>(label <span class="sc">~</span> .,</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">data =</span> training_rf,</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">ntree =</span> <span class="dv">50</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="model-predictions-and-evaluation" class="level1">
+<h1>Model predictions and evaluation</h1>
+<p>With the model in hand, we can make predictions on our testing data, and then compare those predictions with the actual descriptions of the images. For random forest models, we use the <code>predict()</code> function for predictions, then calculate accuracy by counting the frequency of predicted values that match the actual values.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predict values (i.e. the fashion category) for each image in the testing data</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>predict_rf <span class="ot">&lt;-</span> <span class="fu">predict</span>(model_rf, <span class="at">newdata =</span> testing_rf)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate accuracy by </span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="co"># + counting the number of times predictions matched actual labels; counting is </span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="co">#   done via: sum(predict_rf == testing_rf$label) (the numerator)</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="co"># + dividing the number of correct predictions by the total number of images in </span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="co">#   the testing data set: nrow(testing_rf) (the denomenator)</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>rf_accuracy <span class="ot">&lt;-</span> <span class="fu">sum</span>(predict_rf <span class="sc">==</span> testing_rf<span class="sc">$</span>label)<span class="sc">/</span><span class="fu">nrow</span>(testing_rf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can print out the value of accuracy for our random forest model by typing the name of the variable into the console and pressing Enter:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>rf_accuracy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.841</code></pre>
+</div>
+</div>
+<p>What does this mean? Well, with an accuracy of 84%, our random forest model did pretty well compared to even our complex neural networks. If we were deciding which model to use based on accuracy, we would probably choose the random forest model over the neural network model for our predictions.</p>
+<p>One more way to look at accuracy is to create what is called a “confusion matrix.” This is table that shows counts for all the images, with the predicted category in rows and the actual category in columns. If our model was perfect, we would have positive values along the diagonal (a value of 100 in each diagonal cell for these data) and values of zero in all the other cells. Our model <em>isn’t</em> perfect, and we can see where the model when wrong in the resulting matrix.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> predict_rf, <span class="at">Actual =</span> testing_rf<span class="sc">$</span>label)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Actual
+Predicted  0  1  2  3  4  5  6  7  8  9
+        0 83  1  2  1  0  0 17  0  0  0
+        1  0 96  0  1  0  0  1  0  0  0
+        2  3  0 82  0 13  0 16  0  1  0
+        3  8  1  0 89  4  1  4  0  0  0
+        4  0  0 10  7 77  0 15  0  1  0
+        5  0  0  0  0  0 96  0  5  0  2
+        6  6  2  5  2  5  0 46  0  3  0
+        7  0  0  0  0  0  2  0 84  1  4
+        8  0  0  1  0  1  0  1  0 94  0
+        9  0  0  0  0  0  1  0 11  0 94</code></pre>
+</div>
+</div>
+<p>That’s all for this lesson. If you want to learn more about how these data came to be, you can read through the Bonus Track section below. At the very end of the lesson there are <a href="#additional-resources">Additional resources</a> you may find useful in learning more about neural networks and machine learning.</p>
+<hr>
+<section id="bonus-track-data-wrangling" class="level2">
+<h2 class="anchored" data-anchor-id="bonus-track-data-wrangling">Bonus Track: Data Wrangling</h2>
+<section id="or-how-did-we-get-here" class="level3">
+<h3 class="anchored" data-anchor-id="or-how-did-we-get-here">Or, How Did We Get Here?</h3>
+<p>The data we are working with in this lesson are from a larger dataset of 70,000 images. The Fashion-MNIST (or FMNIST) dataset includes grayscale images of ten different clothing types. All images are 28x28 pixels and available at <a href="https://github.com/zalandoresearch/fashion-mnist">https://github.com/zalandoresearch/fashion-mnist</a>. In the following code, you can see how the large dataset of images was downloaded, transformed to tabular format, and saved as a CSV file. You do not need to run this code for the lesson above, but it is included here for your own reference.</p>
+<p>The data set is composed of four compressed files:</p>
+<ol type="1">
+<li>Testing images</li>
+<li>Testing image labels (i.e.&nbsp;the type of clothing the image represents)</li>
+<li>Training images</li>
+<li>Training image labels</li>
+</ol>
+<p>To do the processing, we are going to use two packages, the dplyr package for data wrangling and the R.utils package for decompressing the data files. If you have not done so already, you can install these packages with:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(dplyr)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(R.utils)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After the packages are installed, you can load them into memory:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(R.utils)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="testing-data" class="level4">
+<h4 class="anchored" data-anchor-id="testing-data">Testing data</h4>
+<p>We start with the testing data, doing the download, conversion of image data to numeric data, and creating a smaller subset of data for analysis. Note we are only going to use 10% of the data so the models will run quickly. We could have used all 70,000 images, but it would require more time than we have in this workshop.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="do">### Retrieval of testing data</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Get testing data labels, start by indicating where they come from (the URL) </span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a><span class="co"># and where we will store the file locally</span></span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>testing_labels_url <span class="ot">&lt;-</span> <span class="st">"https://github.com/zalandoresearch/fashion-mnist/raw/refs/heads/master/data/fashion/t10k-labels-idx1-ubyte.gz"</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>testing_labels_file <span class="ot">&lt;-</span> <span class="st">"t10k-labels-idx1-ubyte"</span></span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>testing_labels_gz <span class="ot">&lt;-</span> <span class="fu">paste0</span>(testing_labels_file, <span class="st">".gz"</span>)</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a><span class="co"># We use the values stored in those variables to download the archive to our </span></span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a><span class="co"># own computer</span></span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="at">url =</span> testing_labels_url,</span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>              <span class="at">destfile =</span> testing_labels_gz)</span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-13"><a href="#cb54-13" aria-hidden="true" tabindex="-1"></a><span class="co"># We really do need to use readBin twice, as the first time through does some </span></span>
+<span id="cb54-14"><a href="#cb54-14" aria-hidden="true" tabindex="-1"></a><span class="co"># sort of necessary counting.</span></span>
+<span id="cb54-15"><a href="#cb54-15" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(testing_labels_gz, </span>
+<span id="cb54-16"><a href="#cb54-16" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">remove =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb54-17"><a href="#cb54-17" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">overwrite =</span> <span class="cn">TRUE</span>), </span>
+<span id="cb54-18"><a href="#cb54-18" aria-hidden="true" tabindex="-1"></a>             <span class="at">what =</span> <span class="st">"integer"</span>,</span>
+<span id="cb54-19"><a href="#cb54-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>)</span>
+<span id="cb54-20"><a href="#cb54-20" aria-hidden="true" tabindex="-1"></a><span class="co"># The second call to readBin actually reads the image data from the binary file</span></span>
+<span id="cb54-21"><a href="#cb54-21" aria-hidden="true" tabindex="-1"></a>testing_labels <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(testing_labels_gz, </span>
+<span id="cb54-22"><a href="#cb54-22" aria-hidden="true" tabindex="-1"></a>                                                <span class="at">remove =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb54-23"><a href="#cb54-23" aria-hidden="true" tabindex="-1"></a>                                                <span class="at">overwrite =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb54-24"><a href="#cb54-24" aria-hidden="true" tabindex="-1"></a>                          <span class="at">what =</span> <span class="st">"integer"</span>,</span>
+<span id="cb54-25"><a href="#cb54-25" aria-hidden="true" tabindex="-1"></a>                          <span class="at">n =</span> n, <span class="at">size =</span> <span class="dv">1</span>, <span class="at">signed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb54-26"><a href="#cb54-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-27"><a href="#cb54-27" aria-hidden="true" tabindex="-1"></a><span class="co"># There is something odd about this vector, as we get 10,008 values back, </span></span>
+<span id="cb54-28"><a href="#cb54-28" aria-hidden="true" tabindex="-1"></a><span class="co"># including a pair of integers outside the expected 0-9 range (elements 7 and 8 </span></span>
+<span id="cb54-29"><a href="#cb54-29" aria-hidden="true" tabindex="-1"></a><span class="co"># specifically, are too large: 39 and 16, respectively).</span></span>
+<span id="cb54-30"><a href="#cb54-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-31"><a href="#cb54-31" aria-hidden="true" tabindex="-1"></a><span class="co"># So we drop the first 8 elements from this labels vector</span></span>
+<span id="cb54-32"><a href="#cb54-32" aria-hidden="true" tabindex="-1"></a>testing_labels <span class="ot">&lt;-</span> testing_labels[<span class="dv">9</span><span class="sc">:</span><span class="fu">length</span>(testing_labels)]</span>
+<span id="cb54-33"><a href="#cb54-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-34"><a href="#cb54-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can remove the gzip and resultant binary file</span></span>
+<span id="cb54-35"><a href="#cb54-35" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(testing_labels_gz))</span>
+<span id="cb54-36"><a href="#cb54-36" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(testing_labels_file))</span>
+<span id="cb54-37"><a href="#cb54-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-38"><a href="#cb54-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Get testing data images and convert to a matrix</span></span>
+<span id="cb54-39"><a href="#cb54-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Note this code is based on the gist at https://gist.github.com/brendano/39760</span></span>
+<span id="cb54-40"><a href="#cb54-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-41"><a href="#cb54-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Set up source and destination for images</span></span>
+<span id="cb54-42"><a href="#cb54-42" aria-hidden="true" tabindex="-1"></a>testing_images_url <span class="ot">&lt;-</span> <span class="st">"https://github.com/zalandoresearch/fashion-mnist/raw/refs/heads/master/data/fashion/t10k-images-idx3-ubyte.gz"</span></span>
+<span id="cb54-43"><a href="#cb54-43" aria-hidden="true" tabindex="-1"></a>testing_images_file <span class="ot">&lt;-</span> <span class="st">"t10k-images-idx3-ubyte"</span></span>
+<span id="cb54-44"><a href="#cb54-44" aria-hidden="true" tabindex="-1"></a>testing_images_gz <span class="ot">&lt;-</span> <span class="fu">paste0</span>(testing_images_file, <span class="st">".gz"</span>)</span>
+<span id="cb54-45"><a href="#cb54-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-46"><a href="#cb54-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Download test images (file is 4.2 MB, so it might take a moment)</span></span>
+<span id="cb54-47"><a href="#cb54-47" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="at">url =</span> testing_images_url,</span>
+<span id="cb54-48"><a href="#cb54-48" aria-hidden="true" tabindex="-1"></a>              <span class="at">destfile =</span> testing_images_gz)</span>
+<span id="cb54-49"><a href="#cb54-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-50"><a href="#cb54-50" aria-hidden="true" tabindex="-1"></a><span class="co"># We will extract the images and ultimately store them (and some metadata) in </span></span>
+<span id="cb54-51"><a href="#cb54-51" aria-hidden="true" tabindex="-1"></a><span class="co"># this list</span></span>
+<span id="cb54-52"><a href="#cb54-52" aria-hidden="true" tabindex="-1"></a>images_list <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb54-53"><a href="#cb54-53" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">file</span>(<span class="at">description =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(testing_images_gz,</span>
+<span id="cb54-54"><a href="#cb54-54" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">overwrite =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb54-55"><a href="#cb54-55" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">remove =</span> <span class="cn">FALSE</span>), </span>
+<span id="cb54-56"><a href="#cb54-56" aria-hidden="true" tabindex="-1"></a>         <span class="at">open =</span> <span class="st">"rb"</span>)</span>
+<span id="cb54-57"><a href="#cb54-57" aria-hidden="true" tabindex="-1"></a><span class="co"># The first readBin does does some required counting</span></span>
+<span id="cb54-58"><a href="#cb54-58" aria-hidden="true" tabindex="-1"></a>first_read <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb54-59"><a href="#cb54-59" aria-hidden="true" tabindex="-1"></a><span class="co"># Count the number of images (there should be 10,000)</span></span>
+<span id="cb54-60"><a href="#cb54-60" aria-hidden="true" tabindex="-1"></a>images_list<span class="sc">$</span>n <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb54-61"><a href="#cb54-61" aria-hidden="true" tabindex="-1"></a><span class="co"># In this case, num_row is the number of rows of pixels in an image (should be 28)</span></span>
+<span id="cb54-62"><a href="#cb54-62" aria-hidden="true" tabindex="-1"></a>num_row <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb54-63"><a href="#cb54-63" aria-hidden="true" tabindex="-1"></a><span class="co"># In this case, num_col is the number of rows of pixels in an image (should be 28)</span></span>
+<span id="cb54-64"><a href="#cb54-64" aria-hidden="true" tabindex="-1"></a>num_col <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb54-65"><a href="#cb54-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Here we actually read all the data in, as a single, very, very long vector</span></span>
+<span id="cb54-66"><a href="#cb54-66" aria-hidden="true" tabindex="-1"></a>images_data <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, </span>
+<span id="cb54-67"><a href="#cb54-67" aria-hidden="true" tabindex="-1"></a>                       <span class="at">n =</span> images_list<span class="sc">$</span>n <span class="sc">*</span> num_row <span class="sc">*</span> num_col,</span>
+<span id="cb54-68"><a href="#cb54-68" aria-hidden="true" tabindex="-1"></a>                       <span class="at">size =</span> <span class="dv">1</span>, <span class="at">signed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb54-69"><a href="#cb54-69" aria-hidden="true" tabindex="-1"></a><span class="co"># We take those data, currently a vector 7,840,000 elements long. We convert it</span></span>
+<span id="cb54-70"><a href="#cb54-70" aria-hidden="true" tabindex="-1"></a><span class="co"># to a matrix of 10000 rows and 784 columns</span></span>
+<span id="cb54-71"><a href="#cb54-71" aria-hidden="true" tabindex="-1"></a>images_list<span class="sc">$</span>images_data <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> images_data,</span>
+<span id="cb54-72"><a href="#cb54-72" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">ncol =</span> num_row <span class="sc">*</span> num_col,</span>
+<span id="cb54-73"><a href="#cb54-73" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb54-74"><a href="#cb54-74" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop reading from the binary file</span></span>
+<span id="cb54-75"><a href="#cb54-75" aria-hidden="true" tabindex="-1"></a><span class="fu">close</span>(f)</span>
+<span id="cb54-76"><a href="#cb54-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-77"><a href="#cb54-77" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can remove the gzip and resultant binary file</span></span>
+<span id="cb54-78"><a href="#cb54-78" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(testing_images_file))</span>
+<span id="cb54-79"><a href="#cb54-79" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(testing_images_gz))</span>
+<span id="cb54-80"><a href="#cb54-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-81"><a href="#cb54-81" aria-hidden="true" tabindex="-1"></a><span class="co"># Data are now stored in images_list$images_data as a matrix with 10000 rows </span></span>
+<span id="cb54-82"><a href="#cb54-82" aria-hidden="true" tabindex="-1"></a><span class="co"># (one row per image), and 784 columns.</span></span>
+<span id="cb54-83"><a href="#cb54-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-84"><a href="#cb54-84" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the testing labels and data</span></span>
+<span id="cb54-85"><a href="#cb54-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-86"><a href="#cb54-86" aria-hidden="true" tabindex="-1"></a><span class="co"># For the purposes of the workshop, we store these data as a matrix with </span></span>
+<span id="cb54-87"><a href="#cb54-87" aria-hidden="true" tabindex="-1"></a><span class="co"># 1 + 784 + 1 columns, where the first column is the label, columns 2-785 are </span></span>
+<span id="cb54-88"><a href="#cb54-88" aria-hidden="true" tabindex="-1"></a><span class="co"># data columns, and columns 786 indicates testing (0) or training (1)</span></span>
+<span id="cb54-89"><a href="#cb54-89" aria-hidden="true" tabindex="-1"></a>testing_data <span class="ot">&lt;-</span> <span class="fu">cbind</span>(testing_labels, images_list<span class="sc">$</span>images_data)</span>
+<span id="cb54-90"><a href="#cb54-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-91"><a href="#cb54-91" aria-hidden="true" tabindex="-1"></a><span class="co"># Add some more informative column names; the image data, that is pixel values, </span></span>
+<span id="cb54-92"><a href="#cb54-92" aria-hidden="true" tabindex="-1"></a><span class="co"># are in columns prefixed with the letter "p" for "pixel"</span></span>
+<span id="cb54-93"><a href="#cb54-93" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(testing_data) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"label"</span>, <span class="fu">paste0</span>(<span class="st">"p"</span>, <span class="dv">1</span><span class="sc">:</span>(<span class="fu">ncol</span>(testing_data) <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb54-94"><a href="#cb54-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-95"><a href="#cb54-95" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a subsample of data to use as training data (easier to work with in a </span></span>
+<span id="cb54-96"><a href="#cb54-96" aria-hidden="true" tabindex="-1"></a><span class="co"># workshop setting)</span></span>
+<span id="cb54-97"><a href="#cb54-97" aria-hidden="true" tabindex="-1"></a><span class="co"># So let us sample down to only 1000 testing images, but making sure we have </span></span>
+<span id="cb54-98"><a href="#cb54-98" aria-hidden="true" tabindex="-1"></a><span class="co"># the same relative sampling for all 10 classes.</span></span>
+<span id="cb54-99"><a href="#cb54-99" aria-hidden="true" tabindex="-1"></a>testing_data_small <span class="ot">&lt;-</span> testing_data <span class="sc">%&gt;%</span></span>
+<span id="cb54-100"><a href="#cb54-100" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb54-101"><a href="#cb54-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(label) <span class="sc">%&gt;%</span></span>
+<span id="cb54-102"><a href="#cb54-102" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">100</span>) <span class="sc">%&gt;%</span> <span class="co"># pull out 100 of each class</span></span>
+<span id="cb54-103"><a href="#cb54-103" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb54-104"><a href="#cb54-104" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_n</span>(<span class="at">size =</span> <span class="dv">1000</span>) <span class="co"># shuffle rows again</span></span>
+<span id="cb54-105"><a href="#cb54-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-106"><a href="#cb54-106" aria-hidden="true" tabindex="-1"></a><span class="co"># Add one more column indicating whether or not these data are to be used for </span></span>
+<span id="cb54-107"><a href="#cb54-107" aria-hidden="true" tabindex="-1"></a><span class="co"># training (for these, no, so set to 0)</span></span>
+<span id="cb54-108"><a href="#cb54-108" aria-hidden="true" tabindex="-1"></a>testing_data_small<span class="sc">$</span>training <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb54-109"><a href="#cb54-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-110"><a href="#cb54-110" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean up testing data debris (we don't need these variables anymore)</span></span>
+<span id="cb54-111"><a href="#cb54-111" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(testing_labels_url, testing_labels_gz, testing_labels_file, testing_labels,</span>
+<span id="cb54-112"><a href="#cb54-112" aria-hidden="true" tabindex="-1"></a>   testing_images_url, testing_images_gz, testing_images_file, testing_data,</span>
+<span id="cb54-113"><a href="#cb54-113" aria-hidden="true" tabindex="-1"></a>   images_list, images_data, f, first_read, n, num_col, num_row)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>And we do just about the same thing for the training data. The only big difference is that the training data is a larger dataset (60,000 images, as opposed to the 10,000 testing images).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Get training data labels</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>training_labels_url <span class="ot">&lt;-</span> <span class="st">"https://github.com/zalandoresearch/fashion-mnist/raw/refs/heads/master/data/fashion/train-labels-idx1-ubyte.gz"</span></span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>training_labels_file <span class="ot">&lt;-</span> <span class="st">"train-labels-idx1-ubyte"</span></span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>training_labels_gz <span class="ot">&lt;-</span> <span class="fu">paste0</span>(training_labels_file, <span class="st">".gz"</span>)</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Download the training label information</span></span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="at">url =</span> training_labels_url,</span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>              <span class="at">destfile =</span> training_labels_gz)</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a><span class="co"># We really do need to use readBin twice, as the first time through does some </span></span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a><span class="co"># sort of necessary counting.</span></span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(training_labels_gz, </span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">remove =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb55-14"><a href="#cb55-14" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">overwrite =</span> <span class="cn">TRUE</span>), </span>
+<span id="cb55-15"><a href="#cb55-15" aria-hidden="true" tabindex="-1"></a>             <span class="at">what =</span> <span class="st">"integer"</span>,</span>
+<span id="cb55-16"><a href="#cb55-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>)</span>
+<span id="cb55-17"><a href="#cb55-17" aria-hidden="true" tabindex="-1"></a>training_labels <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(training_labels_gz, </span>
+<span id="cb55-18"><a href="#cb55-18" aria-hidden="true" tabindex="-1"></a>                                                <span class="at">remove =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb55-19"><a href="#cb55-19" aria-hidden="true" tabindex="-1"></a>                                                <span class="at">overwrite =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb55-20"><a href="#cb55-20" aria-hidden="true" tabindex="-1"></a>                          <span class="at">what =</span> <span class="st">"integer"</span>,</span>
+<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>                          <span class="at">n =</span> n, <span class="at">size =</span> <span class="dv">1</span>, <span class="at">signed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb55-22"><a href="#cb55-22" aria-hidden="true" tabindex="-1"></a><span class="co"># We now have a vector that we have to drop the first 8 elements from</span></span>
+<span id="cb55-23"><a href="#cb55-23" aria-hidden="true" tabindex="-1"></a>training_labels <span class="ot">&lt;-</span> training_labels[<span class="dv">9</span><span class="sc">:</span><span class="fu">length</span>(training_labels)]</span>
+<span id="cb55-24"><a href="#cb55-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can remove the gzip and resultant binary file</span></span>
+<span id="cb55-25"><a href="#cb55-25" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(training_labels_gz))</span>
+<span id="cb55-26"><a href="#cb55-26" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(training_labels_file))</span>
+<span id="cb55-27"><a href="#cb55-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-28"><a href="#cb55-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Get training data images and convert to a matrix</span></span>
+<span id="cb55-29"><a href="#cb55-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Based on the gist at https://gist.github.com/brendano/39760</span></span>
+<span id="cb55-30"><a href="#cb55-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-31"><a href="#cb55-31" aria-hidden="true" tabindex="-1"></a>training_images_url <span class="ot">&lt;-</span> <span class="st">"https://github.com/zalandoresearch/fashion-mnist/raw/refs/heads/master/data/fashion/train-images-idx3-ubyte.gz"</span></span>
+<span id="cb55-32"><a href="#cb55-32" aria-hidden="true" tabindex="-1"></a>training_images_file <span class="ot">&lt;-</span> <span class="st">"train-images-idx3-ubyte.gz"</span></span>
+<span id="cb55-33"><a href="#cb55-33" aria-hidden="true" tabindex="-1"></a>training_images_gz <span class="ot">&lt;-</span> <span class="fu">paste0</span>(training_images_file, <span class="st">".gz"</span>)</span>
+<span id="cb55-34"><a href="#cb55-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-35"><a href="#cb55-35" aria-hidden="true" tabindex="-1"></a><span class="co"># The file is 25MB, so it might take a few moments to download</span></span>
+<span id="cb55-36"><a href="#cb55-36" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(<span class="at">url =</span> training_images_url,</span>
+<span id="cb55-37"><a href="#cb55-37" aria-hidden="true" tabindex="-1"></a>              <span class="at">destfile =</span> training_images_gz)</span>
+<span id="cb55-38"><a href="#cb55-38" aria-hidden="true" tabindex="-1"></a>images_list <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb55-39"><a href="#cb55-39" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="fu">file</span>(<span class="at">description =</span> R.utils<span class="sc">::</span><span class="fu">gunzip</span>(training_images_gz,</span>
+<span id="cb55-40"><a href="#cb55-40" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">overwrite =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb55-41"><a href="#cb55-41" aria-hidden="true" tabindex="-1"></a>                                        <span class="at">remove =</span> <span class="cn">FALSE</span>), </span>
+<span id="cb55-42"><a href="#cb55-42" aria-hidden="true" tabindex="-1"></a>         <span class="at">open =</span> <span class="st">"rb"</span>)</span>
+<span id="cb55-43"><a href="#cb55-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Run readBin for initial counting of images</span></span>
+<span id="cb55-44"><a href="#cb55-44" aria-hidden="true" tabindex="-1"></a>first_read <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb55-45"><a href="#cb55-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Count the number of images (there should be 60,000)</span></span>
+<span id="cb55-46"><a href="#cb55-46" aria-hidden="true" tabindex="-1"></a>images_list<span class="sc">$</span>n <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb55-47"><a href="#cb55-47" aria-hidden="true" tabindex="-1"></a><span class="co"># In this case, num_row is the number of rows of pixels in an image (should be 28)</span></span>
+<span id="cb55-48"><a href="#cb55-48" aria-hidden="true" tabindex="-1"></a>num_row <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb55-49"><a href="#cb55-49" aria-hidden="true" tabindex="-1"></a><span class="co"># In this case, num_col is the number of rows of pixels in an image (should be 28)</span></span>
+<span id="cb55-50"><a href="#cb55-50" aria-hidden="true" tabindex="-1"></a>num_col <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">endian =</span> <span class="st">"big"</span>)</span>
+<span id="cb55-51"><a href="#cb55-51" aria-hidden="true" tabindex="-1"></a><span class="co"># Here we actually read all the data in, as a single vector</span></span>
+<span id="cb55-52"><a href="#cb55-52" aria-hidden="true" tabindex="-1"></a>images_data <span class="ot">&lt;-</span> <span class="fu">readBin</span>(<span class="at">con =</span> f, <span class="at">what =</span> <span class="st">"integer"</span>, </span>
+<span id="cb55-53"><a href="#cb55-53" aria-hidden="true" tabindex="-1"></a>                       <span class="at">n =</span> images_list<span class="sc">$</span>n <span class="sc">*</span> num_row <span class="sc">*</span> num_col,</span>
+<span id="cb55-54"><a href="#cb55-54" aria-hidden="true" tabindex="-1"></a>                       <span class="at">size =</span> <span class="dv">1</span>, <span class="at">signed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb55-55"><a href="#cb55-55" aria-hidden="true" tabindex="-1"></a><span class="co"># We take those data, currently a vector 47,040,000 elements long. We convert </span></span>
+<span id="cb55-56"><a href="#cb55-56" aria-hidden="true" tabindex="-1"></a><span class="co"># it to a matrix of 60000 rows and 784 columns</span></span>
+<span id="cb55-57"><a href="#cb55-57" aria-hidden="true" tabindex="-1"></a>images_list<span class="sc">$</span>images_data <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="at">data =</span> images_data,</span>
+<span id="cb55-58"><a href="#cb55-58" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">ncol =</span> num_row <span class="sc">*</span> num_col,</span>
+<span id="cb55-59"><a href="#cb55-59" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb55-60"><a href="#cb55-60" aria-hidden="true" tabindex="-1"></a><span class="co"># Stop reading from the binary file</span></span>
+<span id="cb55-61"><a href="#cb55-61" aria-hidden="true" tabindex="-1"></a><span class="fu">close</span>(f)</span>
+<span id="cb55-62"><a href="#cb55-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-63"><a href="#cb55-63" aria-hidden="true" tabindex="-1"></a><span class="co"># Now we can remove the gzip and resultant binary file</span></span>
+<span id="cb55-64"><a href="#cb55-64" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(training_images_file))</span>
+<span id="cb55-65"><a href="#cb55-65" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">file.remove</span>(training_images_gz))</span>
+<span id="cb55-66"><a href="#cb55-66" aria-hidden="true" tabindex="-1"></a><span class="co"># Data are now stored in images_list$images_data as a matrix with 60000 rows </span></span>
+<span id="cb55-67"><a href="#cb55-67" aria-hidden="true" tabindex="-1"></a><span class="co"># (one row per image), and 784 columns.</span></span>
+<span id="cb55-68"><a href="#cb55-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-69"><a href="#cb55-69" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine labels and data</span></span>
+<span id="cb55-70"><a href="#cb55-70" aria-hidden="true" tabindex="-1"></a><span class="co"># Just as we did for testing data, we store these data as a matrix with </span></span>
+<span id="cb55-71"><a href="#cb55-71" aria-hidden="true" tabindex="-1"></a><span class="co"># 1 + 784 + 1 columns, where the first column is the label, columns 2-785 are </span></span>
+<span id="cb55-72"><a href="#cb55-72" aria-hidden="true" tabindex="-1"></a><span class="co"># images data columns, and columns 786 indicates testing (0) or training (1)</span></span>
+<span id="cb55-73"><a href="#cb55-73" aria-hidden="true" tabindex="-1"></a>training_data <span class="ot">&lt;-</span> <span class="fu">cbind</span>(training_labels, images_list<span class="sc">$</span>images_data)</span>
+<span id="cb55-74"><a href="#cb55-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-75"><a href="#cb55-75" aria-hidden="true" tabindex="-1"></a><span class="co"># Add some more informative column names</span></span>
+<span id="cb55-76"><a href="#cb55-76" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(training_data) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"label"</span>, <span class="fu">paste0</span>(<span class="st">"p"</span>, <span class="dv">1</span><span class="sc">:</span>(<span class="fu">ncol</span>(training_data) <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb55-77"><a href="#cb55-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-78"><a href="#cb55-78" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a subsample of data to use as training data</span></span>
+<span id="cb55-79"><a href="#cb55-79" aria-hidden="true" tabindex="-1"></a><span class="co"># So let us sample down to only 6000 testing images, but making sure we have </span></span>
+<span id="cb55-80"><a href="#cb55-80" aria-hidden="true" tabindex="-1"></a><span class="co"># the same relative sampling for all 10 classes.</span></span>
+<span id="cb55-81"><a href="#cb55-81" aria-hidden="true" tabindex="-1"></a>training_data_small <span class="ot">&lt;-</span> training_data <span class="sc">%&gt;%</span></span>
+<span id="cb55-82"><a href="#cb55-82" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb55-83"><a href="#cb55-83" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(label) <span class="sc">%&gt;%</span></span>
+<span id="cb55-84"><a href="#cb55-84" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">600</span>) <span class="sc">%&gt;%</span> <span class="co"># pull out 600 of each class</span></span>
+<span id="cb55-85"><a href="#cb55-85" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb55-86"><a href="#cb55-86" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sample_n</span>(<span class="at">size =</span> <span class="fu">n</span>()) <span class="co"># shuffle rows again</span></span>
+<span id="cb55-87"><a href="#cb55-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-88"><a href="#cb55-88" aria-hidden="true" tabindex="-1"></a><span class="co"># Add one more column indicating whether or not these data are to be used for </span></span>
+<span id="cb55-89"><a href="#cb55-89" aria-hidden="true" tabindex="-1"></a><span class="co"># training (for these, yes, so set to 1)</span></span>
+<span id="cb55-90"><a href="#cb55-90" aria-hidden="true" tabindex="-1"></a>training_data_small<span class="sc">$</span>training <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb55-91"><a href="#cb55-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-92"><a href="#cb55-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean up training data debris</span></span>
+<span id="cb55-93"><a href="#cb55-93" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span>(training_labels_url, training_labels_gz, training_labels_file, </span>
+<span id="cb55-94"><a href="#cb55-94" aria-hidden="true" tabindex="-1"></a>   training_labels, training_images_url, training_images_gz, </span>
+<span id="cb55-95"><a href="#cb55-95" aria-hidden="true" tabindex="-1"></a>   training_images_file, training_data, images_list, images_data, f, </span>
+<span id="cb55-96"><a href="#cb55-96" aria-hidden="true" tabindex="-1"></a>   first_read, n, num_col, num_row)</span>
+<span id="cb55-97"><a href="#cb55-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-98"><a href="#cb55-98" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the testing and training data into a single data.frame (or, more </span></span>
+<span id="cb55-99"><a href="#cb55-99" aria-hidden="true" tabindex="-1"></a><span class="co"># accurately, a tibble)</span></span>
+<span id="cb55-100"><a href="#cb55-100" aria-hidden="true" tabindex="-1"></a>fmnist_subsample <span class="ot">&lt;-</span> testing_data_small <span class="sc">%&gt;%</span></span>
+<span id="cb55-101"><a href="#cb55-101" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(training_data_small)</span>
+<span id="cb55-102"><a href="#cb55-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-103"><a href="#cb55-103" aria-hidden="true" tabindex="-1"></a><span class="co"># And finally (finally!) save the data as a CSV file</span></span>
+<span id="cb55-104"><a href="#cb55-104" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(<span class="at">file =</span> <span class="st">"data/fmnist-subsample.csv"</span>,</span>
+<span id="cb55-105"><a href="#cb55-105" aria-hidden="true" tabindex="-1"></a>          <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb55-106"><a href="#cb55-106" aria-hidden="true" tabindex="-1"></a>          <span class="at">x =</span> fmnist_subsample)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<hr>
+</section>
+</section>
+</section>
+<section id="additional-resources" class="level2">
+<h2 class="anchored" data-anchor-id="additional-resources">Additional resources</h2>
+<ul>
+<li>A <a href="https://www.youtube.com/watch?v=aircAruvnKk">really nice video</a> introducing neural networks. If you are just learning about neural networks, this video is a good place to start.</li>
+<li>The <a href="https://cran.r-project.org/web/packages/keras/vignettes/index.html">getting started vignette</a> for the keras3 package, which is used in this lesson.</li>
+<li><a href="http://neuralnetworksanddeeplearning.com/index.html">Neural Networks and Deep Learning</a> is a great (and free!) online book about the conceptual underpinnings and practical applications of neural networks.</li>
+<li>If you want to learn more about random forests (and other classical machine learning approaches, check out <a href="https://arizona-primo.hosted.exlibrisgroup.com/permalink/f/evot53/01UA_ALMA51605092790003843">An Introduction to Statistical Learning with Applications in R</a>, by Gareth James and colleagues. This book provides an accessible introduction to several machine learning approaches, including regression and classification techniques, along with several worked examples and R code.</li>
+<li>A <a href="https://jcoliver.github.io/learn-r/021-neural-networks.pdf">PDF version</a> of this lesson</li>
+</ul>
+<hr>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+ Copyright 2026, Jeffrey Oliver
+  </li>  
+</ul>
+    </div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://creativecommons.org/licenses/by/4.0/">
+<p>CC BY 4.0 Deed</p>
+</a>
+  </li>  
+</ul>
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/jcoliver">
+      <i class="bi bi-github" role="img">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

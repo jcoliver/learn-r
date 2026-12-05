@@ -4,11 +4,6 @@ author: "Jeff Oliver"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 ---
 
-## TODO: Update library check
-
-Add any libraries that are used to the `libs` vector.
-If lesson is base R only, remove this chunk entirely.
-
 ```{r library-check, echo = FALSE, results = "hide"}
 #| output: false
 
@@ -194,9 +189,28 @@ to a specific destination such as your "Downloads" folder).
 
 ***
 
-## [TOPIC ZERO]
+## Data transformation
 
-Data transformation from images to tables
+While we are not going to have to worry (much) about transforming image data 
+into a form that we can analyze with neural networks, a brief overview is 
+warranted. At the end of the day, R needs numbers to work with. And really, it 
+wants the numbers in a tabular format, with one row of numbers for each 
+observation. In our case, each row should correspond to one image and each cell 
+in a row should correspond to one pixel in the image. The general approach is:
+
+1. Convert pixels to a numeric values. For grayscale images like the ones we 
+will work with in this lesson, white pixels have a value of 255, black 
+pixels have a value of 0, and 50% gray pixels have a value of 127. A image that 
+is 4 pixels wide and 4 pixels high would have a total of 4 x 4 = 16 values.
+2. Reshape the data so each row of pixel values is placed end-to-end in a 
+single row. For example, a 4x4 image would result in a single row of 16 values.
+3. Repeat the process for every image, building a data set where each row in 
+the table represents a single image.
+
+The example illustrated below uses a 4x4 pixel image of a turtle, which has 
+gray legs and head and a white shell (I didn't say it was a *good* image).
+
+![Example data transformation for poorly drawn animals](images/nnet-data-transform.svg)
 
 ***
 
@@ -461,8 +475,6 @@ The updated math is then (8 x 10) + 10 = 90 parameters for this layer.
 
 So at this point, if we were to draw our model, it would look something like:
 
-## TODO: Add model image here
-
 ![Our first neural network model!](images/nnet-model-1.svg)
 
 You will note that the image above only shows a *portion* of our network, as 
@@ -519,6 +531,8 @@ the model is finished. Run the code below to create (maybe) your first complete
 neural network model!
 
 ```{r model-1-fit}
+#| output: false
+
 # Now we (finally) fit the model and store the history of the model. We provide
 #    training_data: the pixel values on a scale of 0-1
 #    training_labels: the category of clothing the image represents
@@ -553,10 +567,22 @@ the lesson. We provide the testing data, which are the values for those 784
 pixels in each image, and the testing labels, which identify which category of 
 fashion the image belongs to.
 
-```{r model-1-evaluate}
+```{r model-1-evaluate, echo = FALSE}
+#| output: false
+
+# Want to suppress evaluate output, hence separate code chunks
+eval <- model |> evaluate(testing_data, testing_labels)
+```
+
+```{r model-1-evaluate-print, eval = FALSE}
 # Now we use our testing data, that were not used to fit the model, to see how 
 # well the model performs on data it has not seen
 eval <- model |> evaluate(testing_data, testing_labels)
+# Print the values stored in the eval variable
+eval
+```
+
+```{r model-1-print-eval, echo = FALSE}
 eval
 ```
 
@@ -571,6 +597,8 @@ the testing data set, pull out one example where the prediction does not match
 the actual value, and print out the image like we did earlier in the lesson.
 
 ```{r model-1-predict}
+#| output: false
+
 # Calculate, for each image, the probability that it belongs to each of the 
 # different categories (10 probabilities per image)
 probs <- model |> predict(testing_data)
@@ -684,6 +712,8 @@ parameters with `fit()`. For specifics about the arguments we pass to each of
 those two functions, see their use in the building of our first model, above.
 
 ```{r model-2-compile-fit}
+#| output: false
+
 # Set up some details of how we will fit the model
 model2 <- model2 |> compile(
   loss = 'categorical_crossentropy',
@@ -720,9 +750,9 @@ eval2
 ```
 
 For the model, the accuracy in predicting the image category is 0.79 - 0.81; 
-that is, our new model gets it right about `r round(10 * eval2$accuracy, 0)`% 
+that is, our new model gets it right about `r round(100 * eval2$accuracy, 0)`% 
 of the time. Compared with the first model accuracy of 
-`r round(10 * eval2$accuracy, 0)`%, this is a modest, but not huge increase.
+`r round(100 * eval$accuracy, 0)`%, this is a modest, but not huge increase.
 When deciding on how large and complex a model to build, three important things 
 to consider are overfitting (i.e. a complex model may be really good a making 
 predictions on training data and perform poorly on testing data), underfitting 
@@ -734,32 +764,112 @@ lesson.
 
 ***
 
-## [TOPIC THREE]
+## Comparison with another model
 
-Compare the accuracy of our neural network model to that of a random forest 
-model.
+When building predictive classification models (which is the type of model we 
+just built with our neural network models), we usually want to compare the 
+model performance with other approaches. Here we will use another common method 
+in machine learning, a random forest model. Since the focus of this lesson is 
+neural networks, I refer readers to the 
+[Additional resources](#additional-resources) section at the end of this lesson 
+for links to learn about random forests.
 
-```{r}
+### Data setup for random forest
+
+The data will need to be in a slightly different format for a random forest 
+model. Specifically, we will want to have our label information in the same 
+data frame as the image data (i.e. the pixel values).
+
+```{r rf-data-setup}
+# Load the randomForest package for R
 library(randomForest)
 
+# Pull out the pixel data (columns 2-784) and label information (column 1) from 
+# the testing dataset and the training data set
 testing_rf <- testing[1:785]
 training_rf <- training[1:785]
 
+# Convert the label, which is currently stored as an integer, to a factor, so R 
+# treats it as a category and not a number
 testing_rf$label <- as.factor(testing_rf$label)
 training_rf$label <- as.factor(training_rf$label)
+```
 
+# Fitting a random forest model
+
+After our data is all prepared, we build a random forest model much like we 
+would a regression model where we tell R the name of the column with our 
+response variable (in this case `label`) and the names of the columns with our 
+predictor variables (in this case, all the other columns, which we can 
+shorthand by just using a dot, `.`). We are going to set the number of trees to 
+save during the fitting process to a fairly low number (50), given our time 
+constraints. Finally, we only provide the training data at this step, just like 
+when we fit our neural network models. Note that the code below may take a few 
+seconds to finish running.
+
+```{r rf-fit}
 model_rf <- randomForest(label ~ .,
                          data = training_rf,
                          ntree = 50)
+```
 
+# Model predictions and evaluation
+
+With the model in hand, we can make predictions on our testing data, and then 
+compare those predictions with the actual descriptions of the images. For 
+random forest models, we use the `predict()` function for predictions, then 
+calculate accuracy by counting the frequency of predicted values that match the 
+actual values.
+
+```{r rf-predict}
+# Predict values (i.e. the fashion category) for each image in the testing data
 predict_rf <- predict(model_rf, newdata = testing_rf)
 
-accuracy <- sum(predict_rf == testing_rf$label)/nrow(testing_rf)
+# Calculate accuracy by 
+# + counting the number of times predictions matched actual labels; counting is 
+#   done via: sum(predict_rf == testing_rf$label) (the numerator)
+# + dividing the number of correct predictions by the total number of images in 
+#   the testing data set: nrow(testing_rf) (the denomenator)
+rf_accuracy <- sum(predict_rf == testing_rf$label)/nrow(testing_rf)
+```
 
-accuracy
+We can print out the value of accuracy for our random forest model by typing 
+the name of the variable into the console and pressing Enter:
 
+```{r rf-accuracy}
+rf_accuracy
+```
+
+```{r pick-model, echo = FALSE}
+models <- c("random forest", "neural network")
+if (eval2$accuracy > rf_accuracy) {
+  models <- rev(models)
+}
+# names(models) <- c("better", "good")
+```
+
+What does this mean? Well, with an accuracy of `r round(100 * rf_accuracy, 0)`%, 
+our random forest model did pretty well compared to even our complex neural 
+networks. If we were deciding which model to use based on accuracy, we would 
+probably choose the `r models[1]` model over the `r models[2]` 
+model for our predictions.
+
+One more way to look at accuracy is to create what is called a "confusion 
+matrix." This is table that shows counts for all the images, with the predicted 
+category in rows and the actual category in columns. If our model was perfect, 
+we would have positive values along the diagonal (a value of 100 in each 
+diagonal cell for these data) and values of zero in all the other cells. Our 
+model *isn't* perfect, and we can see where the model when wrong in the 
+resulting matrix.
+
+```{r rf-confusion-matrix}
 table(Predicted = predict_rf, Actual = testing_rf$label)
 ```
+
+That's all for this lesson. If you want to learn more about how these data came 
+to be, you can read through the Bonus Track section below. At the very end of 
+the lesson there are [Additional resources](#additional-resources) you may find 
+useful in learning more about neural networks and machine learning.
 
 ***
 
@@ -1039,10 +1149,18 @@ write.csv(file = "data/fmnist-subsample.csv",
 
 ## Additional resources
 
++ A [really nice video](https://www.youtube.com/watch?v=aircAruvnKk) 
+introducing neural networks. If you are just learning about neural networks, 
+this video is a good place to start.
 + The [getting started vignette](https://cran.r-project.org/web/packages/keras/vignettes/index.html) for the keras3 package, which is used in this lesson.
 + [Neural Networks and Deep Learning](http://neuralnetworksanddeeplearning.com/index.html) 
 is a great (and free!) online book about the conceptual underpinnings and 
 practical applications of neural networks.
-+ A [PDF version](https://jcoliver.github.io/learn-r/lesson-name.pdf) of this lesson
++ If you want to learn more about random forests (and other classical machine 
+learning approaches, check out [An Introduction to Statistical Learning with Applications in R](https://arizona-primo.hosted.exlibrisgroup.com/permalink/f/evot53/01UA_ALMA51605092790003843), 
+by Gareth James and colleagues. This book provides an accessible introduction 
+to several machine learning approaches, including regression and classification
+techniques, along with several worked examples and R code.
++ A [PDF version](https://jcoliver.github.io/learn-r/021-neural-networks.pdf) of this lesson
 
 ***

@@ -24,6 +24,7 @@ project:
     - 018-ml-regression.qmd
     - 019-intro-geo.qmd
     - 020-quarto-docs.qmd
+    - 021-neural-networks.qmd
 
 website:
   title: "learn-r"
