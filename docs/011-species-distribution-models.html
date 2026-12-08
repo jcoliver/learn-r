@@ -2,15 +2,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.25">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Jeff Oliver">
-<meta name="dcterms.date" content="2026-02-12">
+<meta name="dcterms.date" content="2026-12-07">
 
 <title>A very brief introduction to species distribution models in R – learn-r</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -69,15 +72,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ffa9a6279353761231ec249df0a7fdd3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-8dd2877e9b19a34d57901ba3514aadde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -126,8 +128,6 @@ gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a href="./index.html" class="navbar-brand navbar-brand-logo">
-    </a>
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">learn-r</span>
     </a>
@@ -211,7 +211,7 @@ gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">February 12, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -446,12 +446,12 @@ gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(background)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             x        y
-[1,] -109.1875 34.89583
-[2,] -114.0208 27.56250
-[3,] -114.8958 33.43750
-[4,] -108.8958 25.52083
-[5,] -111.7292 30.35417
-[6,] -111.3125 32.72917</code></pre>
+[1,] -108.9375 34.85417
+[2,] -113.8125 27.47917
+[3,] -109.1458 33.39583
+[4,] -108.6458 25.47917
+[5,] -111.1042 30.22917
+[6,] -111.6042 32.64583</code></pre>
 </div>
 </div>
 <p>We can also plot those points, to see how the random sampling looks.</p>
@@ -642,15 +642,15 @@ gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>glm_predict <span class="sc">&gt;</span> glm_threshold</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 270, 180, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -115.75, -108.25, 24.875, 36.125  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-name        :  lyr1 
-min value   : FALSE 
-max value   :  TRUE </code></pre>
+name        : lyr1
+min value   :    0
+max value   :    1</code></pre>
 </div>
 </div>
 <p>The comparison of these two rasters produces another raster with values of only FALSE or TRUE: <code>FALSE</code> when the value in a grid cell of <code>glm_predict</code> is less than or equal to the value in <code>glm_threshold</code> and <code>TRUE</code> for cells with a value greater than <code>glm_threshold</code>. Since there are <strong>two</strong> values in this comparison (<code>FALSE</code> and <code>TRUE</code>), we need to update what we pass to the <code>col</code> parameter in our second call to the <code>plot()</code> function. Instead of just passing a single value, we provide a color for 0 (<code>NA</code>) and a color for 1 (<code>"olivedrab"</code>):</p>

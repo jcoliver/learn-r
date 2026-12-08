@@ -143,7 +143,7 @@ op_convert_to_tensor("Hello World!")
 ```
 
 ::: {.callout-tip appearance="true" collapse="true"}
-#### Error
+#### More errors?
 
 If these `library()` steps resulted in an error, your machine is not ready for 
 the remainder of the lesson. If this is the case, you can look at the 
@@ -161,6 +161,11 @@ into the block and execute the cell:
 ```
 system("sudo apt-get update && sudo apt-get install -y python3-venv python3-pip python3-dev", wait = TRUE, ignore.stdout = FALSE, ignore.stderr = FALSE)
 ```
+
+I created a Jupyter Notebook that you might be able to use for this lesson 
+(fingers crossed it works). You can get a copy at 
+[https://bit.ly/nnet-r-notebook](https://bit.ly/nnet-r-notebook). Clicking on 
+the link should open a Google Collaboratory session with the notebook loaded.
 :::
 
 ### Download data
@@ -227,6 +232,30 @@ We start by loading the data for the images into R's memory.
 fmnist <- read.csv(file = "data/fmnist-subsample.csv")
 ```
 
+These data are fairly large. If you run `dim(fmnist)` in the console, you'll 
+see there are `r nrow(fmnist)` rows and `r ncol(fmnist)` columns of data. While 
+we aren't going to view the entire dataset, we can look at part of it with a 
+combination of `head()` and some subsetting. If we run the following code:
+
+```{r fmnist-start}
+head(fmnist[, 1:5])
+```
+
+We ask R to print out the data for the first six rows (the default number in 
+the `head()` command) of the first five columns (the `1:5` part). We can 
+similarly look that the last few columns of our dataset by changing `1:5` to 
+`782:786`
+
+```{r fmnist-end}
+head(fmnist[, 782:786])
+```
+
+Considering the two outputs above, we see that our data starts with a column 
+called "label", then a bunch of columns that start with the letter "p" followed 
+by a number, and the last column is called "training." We will talk about what 
+the columns are in a moment, but for now we can be assured that our data loaded 
+into R correctly.
+
 Like many machine learning approaches, we will need to separate our data into 
 two separate piles: one set of data that we will use to fit (or 'train') the 
 neural network model and one set of the data that we will use to evaluate (or 
@@ -260,7 +289,7 @@ columns, we leave a blank space after the comma (the `, ]` part). Thinking
 about this abstractly, the code works like this:
 
 ```{r subset-abstraction, eval = FALSE}
-new dataset <- original dataset [criteria for matching rows, criteria for matching columns]
+new dataset <- original dataset [row criteria, column criteria]
 ```
 
 If either criteria is blank, R will return all rows/columns. In our case, we 
@@ -774,6 +803,25 @@ neural networks, I refer readers to the
 [Additional resources](#additional-resources) section at the end of this lesson 
 for links to learn about random forests.
 
+For this lesson we will use the randomForest package in R. If you have not 
+already done so, you can install the package via (note the "F" in the package 
+name is capitalized):
+
+```{r install-randomForest, eval = FALSE}
+install.packages("randomForest")
+```
+
+then load the package with the `library()` command:
+
+```{r load-rf-quiet, echo = FALSE}
+suppressPackageStartupMessages(library(randomForest))
+```
+
+```{r load-rf-print, eval = FALSE}
+# Load the randomForest package for R
+library(randomForest)
+```
+
 ### Data setup for random forest
 
 The data will need to be in a slightly different format for a random forest 
@@ -781,9 +829,6 @@ model. Specifically, we will want to have our label information in the same
 data frame as the image data (i.e. the pixel values).
 
 ```{r rf-data-setup}
-# Load the randomForest package for R
-library(randomForest)
-
 # Pull out the pixel data (columns 2-784) and label information (column 1) from 
 # the testing dataset and the training data set
 testing_rf <- testing[1:785]
@@ -1157,7 +1202,7 @@ this video is a good place to start.
 is a great (and free!) online book about the conceptual underpinnings and 
 practical applications of neural networks.
 + If you want to learn more about random forests (and other classical machine 
-learning approaches, check out [An Introduction to Statistical Learning with Applications in R](https://arizona-primo.hosted.exlibrisgroup.com/permalink/f/evot53/01UA_ALMA51605092790003843), 
+learning approaches), check out [An Introduction to Statistical Learning with Applications in R](https://arizona-primo.hosted.exlibrisgroup.com/permalink/f/evot53/01UA_ALMA51605092790003843), 
 by Gareth James and colleagues. This book provides an accessible introduction 
 to several machine learning approaches, including regression and classification
 techniques, along with several worked examples and R code.

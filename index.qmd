@@ -47,3 +47,4 @@ installation details on the
 - [Mapping with Open Street Maps in R](017-open-street-map.qmd)
 - [Machine learning in R part 1: regression](018-ml-regression.qmd)
 - [Intro to Geospatial data in R](019-intro-geo.qmd)
+- [Machine learning in R part 2: classification](021-neural-networks.qmd)

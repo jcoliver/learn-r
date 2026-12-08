@@ -2,15 +2,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.25">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Jeff Oliver">
-<meta name="dcterms.date" content="2026-02-12">
+<meta name="dcterms.date" content="2026-12-07">
 
 <title>Intro to Geospatial data in R – learn-r</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -69,15 +72,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ffa9a6279353761231ec249df0a7fdd3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-8dd2877e9b19a34d57901ba3514aadde.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,7 +118,7 @@ gtag('config', 'G-EF6ZJH0577', { 'anonymize_ip': true});
 </script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -155,8 +157,6 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a href="./index.html" class="navbar-brand navbar-brand-logo">
-    </a>
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">learn-r</span>
     </a>
@@ -244,7 +244,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">February 12, 2026</p>
+      <p class="date">December 7, 2026</p>
     </div>
   </div>
   
@@ -361,15 +361,15 @@ window.Quarto = {
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>temp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 4320, 8640, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -180, 180, -90, 90  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
-source      : global-temperature.tif 
-name        : global-temperature 
-min value   :          -54.75917 
-max value   :           31.16667 </code></pre>
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
+source      : global-temperature.tif
+name        : global-temperature
+min value   :         -54.759167
+max value   :          31.166666</code></pre>
 </div>
 </div>
 <p>So there is a lot packed into the output. For our reality check, we will just note that the data are global (see the values in the “extent” field) and the range of values for mean annual temperature seem right (see the “min value” and “max value” fields).</p>
@@ -458,31 +458,31 @@ max value   :           31.16667 </code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>temp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 4320, 8640, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -180, 180, -90, 90  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
-source      : global-temperature.tif 
-name        : global-temperature 
-min value   :          -54.75917 
-max value   :           31.16667 </code></pre>
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
+source      : global-temperature.tif
+name        : global-temperature
+min value   :         -54.759167
+max value   :          31.166666</code></pre>
 </div>
 </div>
 <p>to the cropped raster:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>temp_sw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 600, 672, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -126, -98, 21, 46  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-varname     : global-temperature 
-name        : global-temperature 
-min value   :          -4.245667 
-max value   :          27.129499 </code></pre>
+varname     : global-temperature
+name        : global-temperature
+min value   :          -4.245667
+max value   :          27.129499</code></pre>
 </div>
 </div>
 <p>Just about all the data changed, with the exception of the value in the <code>coord. ref.</code> field. We will talk more about that field later.</p>
@@ -520,16 +520,16 @@ max value   :          27.129499 </code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>temp_sw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 600, 672, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -126, -98, 21, 46  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-varname     : global-temperature 
-name        : global-temperature 
-min value   :          -4.245667 
-max value   :          27.129499 </code></pre>
+varname     : global-temperature
+name        : global-temperature
+min value   :          -4.245667
+max value   :          27.129499</code></pre>
 </div>
 </div>
 <p>And in the <code>dimensions</code> field, we see there are 600 rows and<br>
@@ -584,16 +584,16 @@ F = (C \times \frac{9}{5}) + 32
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>temp_sw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 600, 672, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -126, -98, 21, 46  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-varname     : global-temperature 
-name        : global-temperature 
-min value   :          -4.245667 
-max value   :          27.129499 </code></pre>
+varname     : global-temperature
+name        : global-temperature
+min value   :          -4.245667
+max value   :          27.129499</code></pre>
 </div>
 </div>
 <p>Specifically, we see the value in the coord. ref. field is</p>
@@ -747,16 +747,16 @@ max value   :          27.129499 </code></pre>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>cities_vect</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> class       : SpatVector 
- geometry    : points 
- dimensions  : 3, 1  (geometries, attributes)
- extent      : -119.77, -110.93, 29.02, 39.18  (xmin, xmax, ymin, ymax)
- coord. ref. : lon/lat WGS 84 (EPSG:4326) 
- names       :        city
- type        :       &lt;chr&gt;
- values      :      Tucson
-                Hermosillo
-               Carson City</code></pre>
+<pre><code>class       : SpatVector
+geometry    : points
+dimensions  : 3, 1  (geometries, attributes)
+extent      : -119.77, -110.93, 29.02, 39.18  (xmin, xmax, ymin, ymax)
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
+names       :        city
+type        :       &lt;chr&gt;
+values      :      Tucson
+               Hermosillo
+              Carson City</code></pre>
 </div>
 </div>
 <p>Now we can make our map and add those points to the map. Make sure to use <code>add = TRUE</code> in our second call to <code>plot()</code> so it adds the points to the already existing map.</p>
@@ -794,15 +794,15 @@ max value   :          27.129499 </code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>prec <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/global-precipitation.tif"</span>)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>prec</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 4320, 8640, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -180, 180, -90, 90  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
-source      : global-precipitation.tif 
-name        : global-precipitation 
-min value   :                    0 
-max value   :                11246 </code></pre>
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
+source      : global-precipitation.tif
+name        : global-precipitation
+min value   :                    0
+max value   :                11246</code></pre>
 </div>
 </div>
 <p>Then cropping those data to the North American southwest (that we defined above).</p>
@@ -810,16 +810,16 @@ max value   :                11246 </code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>prec_sw <span class="ot">&lt;-</span> <span class="fu">crop</span>(prec, southwest_ext)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>prec_sw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 600, 672, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -126, -98, 21, 46  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-varname     : global-precipitation 
-name        : global-precipitation 
-min value   :                   45 
-max value   :                 3184 </code></pre>
+varname     : global-precipitation
+name        : global-precipitation
+min value   :                   45
+max value   :                 3184</code></pre>
 </div>
 </div>
 <p>And it is usually good to do a reality check and plot the data, too:</p>
@@ -839,16 +839,16 @@ max value   :                 3184 </code></pre>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>prec_desert <span class="ot">&lt;-</span> prec_sw <span class="sc">&lt;</span> desert_max</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>prec_desert</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>class       : SpatRaster 
+<pre><code>class       : SpatRaster
 size        : 600, 672, 1  (nrow, ncol, nlyr)
 resolution  : 0.04166667, 0.04166667  (x, y)
 extent      : -126, -98, 21, 46  (xmin, xmax, ymin, ymax)
-coord. ref. : lon/lat WGS 84 (EPSG:4326) 
+coord. ref. : lon/lat WGS 84 (EPSG:4326)
 source(s)   : memory
-varname     : global-precipitation 
-name        : global-precipitation 
-min value   :                FALSE 
-max value   :                 TRUE </code></pre>
+varname     : global-precipitation
+name        : global-precipitation
+min value   :                    0
+max value   :                    1</code></pre>
 </div>
 </div>
 <p>Looking at the raster metadata, we see the big difference is the min and max values - they aren’t numbers anymore, but are now logicals (<code>FALSE</code> and <code>TRUE</code>). This is because what we stored in the <code>prec_desert</code> object was the output of a comparison. That is, for each cell in our southwest precipitation raster, <code>prec_sw</code>, we asked if the value in that cell was less than 250 mm. The answer is either <code>TRUE</code> or <code>FALSE</code>, so that is what is stored in the resulting output raster, <code>prec_desert</code>. We can also see this when we plot the output:</p>

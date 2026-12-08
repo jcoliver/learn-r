@@ -30,6 +30,12 @@ osmdata allows you to work with those data through R. In this workshop, we will
 use osmdata and associated package to investigate OpenStreetMap data and use 
 them for geographical visualization.
 
+*Note*: This lesson was developed around 2023, and OpenStreetMap is still 
+evolving as a resource. Learners are cautioned that this lesson may reference 
+functionality that is different or no longer exists in OpenStreetMap. The 
+[OpenStreetMap Wiki](https://wiki.openstreetmap.org/wiki/Main_Page) is a great 
+resource to check if you encounter discrepancies.
+
 ***
 
 ## Getting started
@@ -82,6 +88,13 @@ suppressPackageStartupMessages(library(ggplot2))
 suppressPackageStartupMessages(library(dplyr))
 ```
 
+```{r set-overpass-url, echo = FALSE}
+# Had to switch away from the default server due to near constant timeouts / 
+# blocks when rendering the lesson. For list of URLs see 
+# https://wiki.openstreetmap.org/wiki/Overpass_API#Public_Overpass_API_instances
+osmdata::set_overpass_url(overpass_url ="https://ovp.dresel.systems/api-na/interpreter")
+```
+
 Let's start by looking at what kind of data are available through 
 OpenStreetMap. I usually start with `available_features()` to see the top-level 
 data organization:
@@ -98,18 +111,19 @@ tail(available_features(), n = 20)
 (we are just seeing the last twenty entries, you will probably see something in 
 the neighborhood of 230 different features.)
 
-In the list that printed out, note there is one called "water". We can look 
-further into these features to see what _kinds_ of water data are in OSM. We 
+In the list that printed out, note there is one called "natural". We can look 
+further into these features to see what _kinds_ of natural data are in OSM. We 
 use the function `available_tags()` and ask for tags for a particular feature.
-In this case, we will look for the tags of those water features:
+In this case, we will look for the tags of those natural features:
 
 ```{r tag-check}
-available_tags(feature = "water")
+available_tags(feature = "natural")
 ```
 
 Note that not all features have attributes. For example, the feature "tunnel" 
 has no additional attributes; when you run `available_tags()` on a feature 
-without those additional attributes, the output will be `character(0)`:
+without those additional attributes, the output will be a table with a single 
+row where the Value column has "yes" as the value:
 
 ```{r no-tags}
 available_tags(feature = "tunnel")
@@ -223,10 +237,18 @@ feature (sf) format with `osmdata_sf()`.
 
 ```{r sleep-1, echo = FALSE}
 # Here to slow down our queries to OSM
-Sys.sleep(time = 3)
+Sys.sleep(time = 10)
 ```
 
-```{r major-roads, error = FALSE}
+```{r major-roads-eval, echo = FALSE}
+tucson_major <- getbb(place_name = "Tucson") %>%
+  opq(timeout = 180) %>%
+  add_osm_feature(key = "highway", 
+                  value = c("motorway", "primary", "secondary")) %>%
+  osmdata_sf()
+```
+
+```{r major-roads-echo, eval = FALSE}
 tucson_major <- getbb(place_name = "Tucson") %>%
   opq() %>%
   add_osm_feature(key = "highway", 
@@ -298,10 +320,17 @@ query, then asking for the smaller road tags:
 
 ```{r sleep-2, echo = FALSE}
 # Here to slow down our queries to OSM
-Sys.sleep(time = 3)
+Sys.sleep(time = 10)
 ```
 
-```{r minor-roads, error = FALSE}
+```{r minor-roads-eval, echo = FALSE}
+tucson_minor <- getbb(place_name = "Tucson") %>%
+  opq(timeout = 180) %>%
+  add_osm_feature(key = "highway", value = c("tertiary", "residential")) %>%
+  osmdata_sf()
+```
+
+```{r minor-roads-echo, eval = FALSE}
 tucson_minor <- getbb(place_name = "Tucson") %>%
   opq() %>%
   add_osm_feature(key = "highway", value = c("tertiary", "residential")) %>%
@@ -338,10 +367,18 @@ that Tucson bounding box that we created earlier on.
 
 ```{r sleep-3, echo = FALSE}
 # Here to slow down our queries to OSM
-Sys.sleep(time = 3)
+Sys.sleep(time = 10)
 ```
 
-```{r restaurants, error = FALSE}
+```{r restaurants-eval, echo = FALSE}
+# Query for Tucson restaurants
+tucson_rest <- getbb(place_name = "Tucson") %>%
+  opq(timeout = 180) %>%
+  add_osm_feature(key = "amenity", value = "restaurant") %>%
+  osmdata_sf()
+```
+
+```{r restaurants-echo, eval = FALSE}
 # Query for Tucson restaurants
 tucson_rest <- getbb(place_name = "Tucson") %>%
   opq() %>%
@@ -363,10 +400,19 @@ previous query by adding another call to `add_osm_feature()`, this time setting
 
 ```{r sleep-4, echo = FALSE}
 # Here to slow down our queries to OSM
-Sys.sleep(time = 3)
+Sys.sleep(time = 10)
 ```
 
-```{r mex-restaurants, error = FALSE}
+```{r mex-restaurants-eval, echo = FALSE}
+# Increase timeout parameter
+tucson_rest <- getbb(place_name = "Tucson") %>%
+  opq(timeout = 180) %>%
+  add_osm_feature(key = "amenity", value = "restaurant") %>%
+  add_osm_feature(key = "cuisine", value = "mexican") %>% # filters results
+  osmdata_sf()
+```
+
+```{r mex-restaurants-echo, eval = FALSE}
 # Query for Tucson restaurants, them filter to mexican cuisine
 tucson_rest <- getbb(place_name = "Tucson") %>%
   opq() %>%
@@ -531,11 +577,6 @@ ggsave(plot = hawk_plot,
 We really just scratched the surface of OpenStreetMap data. Take a look at the 
 additional resources section below to find out more about features and other 
 ways to use OSM data with R.
-
-```{r sleep-5, echo = FALSE}
-# Here to slow down our queries to OSM
-Sys.sleep(time = 15)
-```
 
 ***
 
